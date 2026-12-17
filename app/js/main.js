@@ -53,12 +53,13 @@ function playRustle(len = 0.25) { const a = audio(); if (!a) return; const t = a
 function loadAnalyzer() {
   if (analyzerReady) return analyzerReady;
   analyzerReady = (async () => {
-    const [mRes, vRes] = await Promise.all([fetch('model/journal-model.json'), fetch('model/vectors.bin')]);
+    const [mRes, vRes] = await Promise.all([fetch('model/journal-model.json'), fetch('model/vectors.b64.txt')]);
     if (!mRes.ok || !vRes.ok) throw new Error('model files missing');
-    const total = 3.3e6; let got = 0;
+    const total = 4.0e6; let got = 0;
     const read = async res => { const r = res.body.getReader(), parts = []; for (;;) { const { done, value } = await r.read(); if (done) break; parts.push(value); got += value.length; setLoad(Math.min(0.98, 0.3 + 0.68 * got / total)); } const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; };
     const [mb, vb] = await Promise.all([read(mRes), read(vRes)]);
-    analyzer = window.JournalModel.Analyzer(JSON.parse(new TextDecoder().decode(mb)), vb.buffer);
+    const bin = atob(new TextDecoder().decode(vb).trim()), vec = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) vec[i] = bin.charCodeAt(i);
+    analyzer = window.JournalModel.Analyzer(JSON.parse(new TextDecoder().decode(mb)), vec.buffer);
     return analyzer;
   })();
   return analyzerReady;
@@ -135,9 +136,20 @@ async function connectDb() {
 }
 
 /* ------------------------------------------------------------------ room */
-const canvas = $('#stage');
+let canvas = $('#stage');
 const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || (Math.min(screen.width, screen.height) < 500 && (navigator.deviceMemory || 4) < 4);
-const room = createRoom(canvas, { lowPower, reducedMotion: reduced(), preserveDrawingBuffer: !!window.__CJ_TEST });
+let room;
+try { room = createRoom(canvas, { lowPower, reducedMotion: reduced(), preserveDrawingBuffer: !!window.__CJ_TEST }); }
+catch (e) {
+  // no WebGL here: keep the journal working with a flat jar instead of the 3D room
+  console.warn('3D room unavailable', e);
+  const ok = () => Promise.resolve();
+  room = { resize() {}, pick: () => null, setNotes() {}, dropIn: ok, openLid: ok, closeLid: ok, liftOut: ok, putBack: ok, pourOut: ok, pourBack: ok, gust() {}, setPointer() {}, pan() {}, setReduced() {}, hold() {}, step() {}, stop() {},
+    jarMouth: () => ({ x: innerWidth / 2, y: innerHeight * 0.55, size: 24 }), probe: () => ({}), quotes: [], time: 0, flat: true };
+  canvas.replaceWith(el('div', { id: 'stage', style: 'position:fixed;inset:0;display:grid;place-items:center;background:#F6F5F1;text-align:center;padding:24px' },
+    el('div', {}, el('div', { style: 'font:700 64px/1 var(--script);color:#2343A8', text: 'Creative Journal' }),
+      el('p', { style: 'max-width:42ch;margin:14px auto 0;color:#4A5160;font-weight:600', text: 'This browser cannot show the 3D room (WebGL is turned off or unavailable). Your journal, insights and reviews still work.' }))));
+}
 window.addEventListener('resize', () => room.resize());
 room.setNotes(yearNotes());
 function setLoad(p, text) { $('#loadFill').style.setProperty('--fill', Math.round(p * 100) + '%'); if (text) $('#loadText').textContent = text; }
@@ -146,6 +158,7 @@ refreshCounts();
 
 // pointer: hover highlight, click on objects, drag to pan, gentle parallax
 let drag = null;
+if (!room.flat) {
 canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => {
   if (drag) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 6 || drag.moved) { drag.moved = true; room.pan(-dx * 4 / Math.max(320, canvas.clientWidth)); drag.x = e.clientX; hideHint(); } return; }
@@ -159,6 +172,7 @@ canvas.addEventListener('pointerup', e => {
   else if (hit.action === 'quote') showQuote(hit.text);
 });
 canvas.addEventListener('pointercancel', () => { drag = null; });
+}
 if (matchMedia('(pointer:coarse)').matches || innerWidth < 760) { $('#hint').hidden = false; setTimeout(hideHint, 6000); }
 function hideHint() { $('#hint').style.opacity = 0; }
 
@@ -570,7 +584,7 @@ async function openMind() {
   closeAllSheets(); $('#mind').hidden = false; room.hold(true);
   const list = yearNotes().filter(n => n.a);
   $('#mindEmpty').hidden = list.length > 0;
-  if (!mind) { const mod = await import('./mindscape.js'); mind = mod.createMindscape($('#mindCanvas'), $('#mindLabels'), { onSelect: n => showMindCard(n), reduced }); }
+  if (!mind) { try { const mod = await import('./mindscape.js'); mind = mod.createMindscape($('#mindCanvas'), $('#mindLabels'), { onSelect: n => showMindCard(n), reduced }); } catch (e) { closeMind(); toast('The Mindscape view needs WebGL, which this browser does not offer.'); return; } }
   mind.open(list, analyzer ? analyzer.categories : {});
   $('#mindClose').focus({ preventScroll: true });
 }

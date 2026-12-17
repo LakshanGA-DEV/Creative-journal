@@ -42,7 +42,7 @@ I wanted the AI to run offline with no API key, so I first looked for something 
 | Part | What it is |
 |---|---|
 | Features | Hashed words, word pairs and letter chunks (3–4 letters, so typos still match), plus a 64-number word-meaning vector made from the compressed spaCy word vectors I built for Mindscape Studio, plus "how close is this word to these keywords" features for each life area and for win, goal and struggle cue words |
-| Model | Three logistic-regression heads (life area, mood, sentence type), trained with scikit-learn and exported as 8-bit weights (350 KB + 2.7 MB of word vectors) |
+| Model | Three logistic-regression heads (life area, mood, sentence type), trained with scikit-learn and exported as 8-bit weights (350 KB, plus 2.7 MB of word vectors stored as base64 text for the page) |
 | Browser | `app/model.js`, a plain JavaScript copy of the Python feature code. A parity test checks that it gives the same probabilities as Python (largest difference: about 1e-15) |
 | Notes | A note is split into sentences and clauses; life areas take the strongest clause, mood is the length-weighted average, and wins, goals and struggles are the sentences the model is at least 50% sure about |
 
@@ -80,7 +80,7 @@ If I rewrite or extend parts of the code myself, I will list them here so it sta
 
 | Layer | Choice | Why |
 |---|---|---|
-| 3D | three.js 0.186 | Every model is built in code: lathe-turned glass jar with real transmission, shape-cut wall with a window opening, bendable plant stems, cloth-like curtains, shader wind streaks |
+| 3D | three.js 0.186 (bundled in `app/vendor/three`, so the page needs no CDN) | Every model is built in code: lathe-turned glass jar with real transmission, shape-cut wall with a window opening, bendable plant stems, cloth-like curtains, shader wind streaks |
 | App | One HTML page with plain JavaScript modules | Simple to host as a claude.ai page or any static host |
 | AI | Python (scikit-learn, NumPy, SciPy) for training, plain JavaScript for running | Small, fast (about 0.6 ms per note), no network |
 | Storage | `localStorage`, plus the claude.ai artifact database when signed in | Notes survive reloads and can sync between devices |
@@ -92,7 +92,7 @@ If I rewrite or extend parts of the code myself, I will list them here so it sta
 python3 -m http.server 8000 --directory app      # open http://localhost:8000
 ```
 
-It needs an internet connection the first time, for three.js and the fonts. Notes are saved in the browser.
+three.js is bundled with the app; only the Google fonts come from the internet (the page falls back to system fonts without them). Notes are saved in the browser.
 
 ## Retrain the analyzer
 
@@ -125,8 +125,8 @@ Last run: 60 / 60 passed, and the parity test passed.
 ## Project layout
 
 ```
-app/          the app: index.html, js/scene.js (3D room), js/main.js, js/mindscape.js, model.js, model/
-ml/           training data, sealed test set, feature code, train.py, evaluate.py
+app/          the app: index.html, js/scene.js (3D room), js/main.js, js/mindscape.js, model.js, model/, vendor/three (three.js, MIT)
+ml/           training data, sealed test set, word vectors, feature code, train.py, evaluate.py, export_vectors.py
 reports/      training and evaluation results
 tests/        Playwright checks, parity test, test harness
 docs/         screenshots

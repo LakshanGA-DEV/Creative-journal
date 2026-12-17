@@ -117,7 +117,7 @@ def export_head(model, labels):
 def main():
     rng = random.Random(SEED)
     global LEX
-    vec = Vectors(os.path.join(ROOT, "app", "model", "vectors.bin"))
+    vec = Vectors(os.path.join(ROOT, "ml", "vectors.bin"))
     LEX = Lexicon(os.path.join(ROOT, "ml", "lexicon.json"), vec, CATS)
     train = load_tsv(os.path.join(ROOT, "ml", "data", "train.tsv"))
     texts = [r[0] for r in train]
