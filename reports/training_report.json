@@ -1,0 +1,109 @@
+{
+ "train_sentences": 520,
+ "goemotions_used_for_mood": 6000,
+ "cv": {
+  "category": [
+   {
+    "config": "alpha=1.0 C=2.0 goemotions=no",
+    "accuracy": 0.788,
+    "macro_f1": 0.788
+   },
+   {
+    "config": "alpha=1.0 C=8.0 goemotions=no",
+    "accuracy": 0.781,
+    "macro_f1": 0.78
+   },
+   {
+    "config": "alpha=0.5 C=2.0 goemotions=no",
+    "accuracy": 0.779,
+    "macro_f1": 0.778
+   },
+   {
+    "config": "alpha=0.5 C=8.0 goemotions=no",
+    "accuracy": 0.779,
+    "macro_f1": 0.778
+   }
+  ],
+  "type": [
+   {
+    "config": "alpha=0.5 C=8.0 goemotions=no",
+    "accuracy": 0.765,
+    "macro_f1": 0.781
+   },
+   {
+    "config": "alpha=1.0 C=8.0 goemotions=no",
+    "accuracy": 0.762,
+    "macro_f1": 0.778
+   },
+   {
+    "config": "alpha=1.0 C=2.0 goemotions=no",
+    "accuracy": 0.765,
+    "macro_f1": 0.773
+   },
+   {
+    "config": "alpha=0.5 C=2.0 goemotions=no",
+    "accuracy": 0.762,
+    "macro_f1": 0.771
+   }
+  ],
+  "mood": [
+   {
+    "config": "alpha=0.5 C=2.0 goemotions=no",
+    "accuracy": 0.796,
+    "macro_f1": 0.791
+   },
+   {
+    "config": "alpha=0.5 C=8.0 goemotions=no",
+    "accuracy": 0.794,
+    "macro_f1": 0.79
+   },
+   {
+    "config": "alpha=1.0 C=2.0 goemotions=no",
+    "accuracy": 0.783,
+    "macro_f1": 0.777
+   },
+   {
+    "config": "alpha=1.0 C=8.0 goemotions=no",
+    "accuracy": 0.783,
+    "macro_f1": 0.777
+   },
+   {
+    "config": "alpha=0.5 C=2.0 goemotions=yes",
+    "accuracy": 0.712,
+    "macro_f1": 0.707
+   },
+   {
+    "config": "alpha=1.0 C=2.0 goemotions=yes",
+    "accuracy": 0.712,
+    "macro_f1": 0.707
+   },
+   {
+    "config": "alpha=0.5 C=8.0 goemotions=yes",
+    "accuracy": 0.66,
+    "macro_f1": 0.659
+   },
+   {
+    "config": "alpha=1.0 C=8.0 goemotions=yes",
+    "accuracy": 0.654,
+    "macro_f1": 0.653
+   }
+  ]
+ },
+ "chosen": {
+  "category": {
+   "C": 2.0,
+   "alpha": 1.0,
+   "goemotions": false
+  },
+  "mood": {
+   "C": 2.0,
+   "alpha": 1.0,
+   "goemotions": false
+  },
+  "type": {
+   "C": 8.0,
+   "alpha": 1.0,
+   "goemotions": false
+  }
+ }
+}

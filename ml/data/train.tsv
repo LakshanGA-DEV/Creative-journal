@@ -1,0 +1,524 @@
+# Creative Journal training sentences. Hand-written for this project (AI-assisted).
+# columns: category	mood	type	text
+# category: study projects career health hobbies people mind habits
+# mood: pos neu neg      type: win goal struggle reflection gratitude
+study	pos	win	Finished the whole linear algebra chapter on eigenvalues today.
+study	pos	win	I scored 46 out of 50 in the data structures internal.
+study	neg	struggle	Could not understand backpropagation even after watching three lectures.
+study	neu	goal	Next week I want to revise probability and Bayes theorem properly.
+study	pos	win	Solved twenty calculus problems without looking at the answers.
+study	neg	struggle	The DBMS exam went badly, I blanked on normalization.
+study	neu	reflection	Studying in the library works better for me than studying in my room.
+study	neu	goal	Plan to finish the remaining units of operating systems before the model exam.
+study	pos	win	Finally understood how gradient descent actually moves the weights.
+study	neg	struggle	I fell behind on the machine learning assignments this week.
+study	neu	reflection	Taking notes by hand helps me remember the theorems longer.
+study	pos	win	Completed the Andrew Ng course module on regularization.
+study	neg	struggle	Spent four hours on one statistics question and still got it wrong.
+study	neu	goal	I will practise ten numerical problems in physics every morning.
+study	pos	win	Got full marks in the discrete maths quiz.
+study	neu	reflection	Revision before sleep seems to stick better than revision after lunch.
+study	pos	win	Read two research papers on transformers and wrote short summaries.
+study	neg	struggle	Lab record is still incomplete and the submission is tomorrow.
+study	neu	goal	Aim to complete the deep learning specialization by the end of this month.
+study	pos	win	Cleared all my doubts in the compiler design class today.
+study	neg	struggle	Semester exams are close and I have not started computer networks.
+study	neu	reflection	Explaining a concept to a friend showed me what I did not really know.
+study	pos	win	My professor appreciated my answer about convolutional layers.
+study	neu	goal	Tomorrow I need to revise matrices and determinants for the test.
+study	neg	struggle	I keep forgetting the formulas for probability distributions.
+study	pos	win	Practised forty aptitude questions and got most of them right.
+study	neu	reflection	Pomodoro sessions of fifty minutes suit my study style.
+study	pos	win	Finished reading the chapter on support vector machines with examples.
+study	neg	struggle	Online class was too fast and I lost track after the first half.
+study	neu	goal	Want to learn the maths behind attention mechanisms this month.
+study	pos	win	Topped the class in the signals and systems internal assessment.
+study	neg	struggle	Failed the surprise test in differential equations.
+study	neu	reflection	Short daily revision is better than cramming the night before.
+study	pos	win	Made a full mind map of the entire syllabus for statistics.
+study	neu	goal	Going to solve previous year question papers on the weekend.
+study	neg	struggle	My handwriting slowed me down and I could not finish the exam paper.
+study	pos	win	Understood the proof of the central limit theorem today.
+study	neu	reflection	I learn faster when I code the algorithm after reading the theory.
+study	pos	win	Submitted every assignment of the semester on time.
+study	neu	goal	Need to prepare a seminar presentation on reinforcement learning.
+study	neg	struggle	Got confused between precision and recall again in the quiz.
+study	pos	win	Revised all five units of the subject in two days.
+study	neu	reflection	Reading the textbook first and then the slides makes more sense to me.
+study	pos	gratitude	Grateful that my teacher stayed back to explain the topic again.
+study	neg	struggle	The new semester timetable leaves almost no time for self study.
+study	neu	goal	This weekend I will finish the chapter on decision trees.
+study	pos	win	Answered every viva question confidently in the lab exam.
+study	neu	reflection	Group study helped for theory subjects but not for maths.
+study	neg	struggle	Too many internals in one week, I feel unprepared for all of them.
+study	pos	win	Learned matrix calculus well enough to derive the gradients myself.
+projects	pos	win	Pushed the first working version of my chess app to GitHub.
+projects	pos	win	Fixed the bug that crashed the app whenever the list was empty.
+projects	neg	struggle	Spent the whole evening fighting a dependency error in the React build.
+projects	neu	goal	Next I want to add a dark mode and a settings page to the app.
+projects	pos	win	Deployed the website and it finally loads on my phone.
+projects	neg	struggle	My model keeps overfitting and validation accuracy is stuck at sixty percent.
+projects	neu	reflection	Writing tests first made the refactor much less scary.
+projects	pos	win	Trained my first image classifier and it reached ninety two percent accuracy.
+projects	neu	goal	Plan to clean up the README and add screenshots to the repository.
+projects	neg	struggle	The database migration broke and I lost some test data.
+projects	pos	win	Built a small API with Flask that returns predictions from my model.
+projects	neu	reflection	Breaking the project into small commits made it easier to debug.
+projects	pos	win	Finished the 3D visualization feature for my idea graph project.
+projects	neg	struggle	The animation stutters on mobile and I cannot find the reason.
+projects	neu	goal	Want to build a recommendation system as my next side project.
+projects	pos	win	Merged the pull request after my teammate reviewed the code.
+projects	neg	struggle	Git merge conflicts ate up my whole afternoon.
+projects	neu	reflection	Reading other people's code on GitHub taught me better folder structure.
+projects	pos	win	Got the Python script to scrape and clean the dataset automatically.
+projects	neu	goal	This week I will write unit tests for the data pipeline.
+projects	pos	win	Shipped version two of the app with offline support.
+projects	neg	struggle	The training run crashed after six hours because the GPU ran out of memory.
+projects	neu	reflection	Planning the architecture on paper saved me a lot of rework.
+projects	pos	win	My hackathon team built a working prototype in twenty four hours.
+projects	neu	goal	Need to refactor the messy JavaScript into separate modules.
+projects	neg	struggle	The API keeps returning errors and the documentation is not clear.
+projects	pos	win	Implemented the transformer encoder from scratch in PyTorch.
+projects	neu	reflection	Using version control properly makes experiments much easier to compare.
+projects	pos	win	Added a login page and connected it to the database.
+projects	neg	struggle	I rewrote the same function three times and it still feels wrong.
+projects	neu	goal	Going to set up continuous integration for the repository.
+projects	pos	win	The chatbot I coded now answers basic questions correctly.
+projects	neg	struggle	Deployment failed again because of an environment variable.
+projects	pos	win	Finished the data visualization dashboard with interactive charts.
+projects	neu	goal	I want to open source my project and write proper documentation.
+projects	neu	reflection	Debugging with print statements is slow, I should learn the debugger.
+projects	pos	win	Optimised the code and it now runs five times faster.
+projects	neg	struggle	My laptop hung while compiling and I lost the unsaved changes.
+projects	pos	win	Designed the database schema for the seed bank project.
+projects	neu	goal	Tomorrow I will fix the layout issues on small screens.
+projects	pos	win	My game prototype finally has working collision detection.
+projects	neg	struggle	The feature I promised is still half done and the demo is on Friday.
+projects	neu	reflection	Simple code that works beats clever code that I cannot read later.
+projects	pos	win	Wrote a script that automates my weekly report formatting.
+projects	neu	goal	Plan to learn Docker so I can package my apps properly.
+projects	pos	gratitude	Thankful that a stranger on GitHub fixed an issue in my repository.
+projects	neg	struggle	Spent the night debugging a typo in a variable name.
+projects	pos	win	Released the app to my friends and they started using it.
+projects	neu	reflection	Adding comments while coding helps future me understand decisions.
+projects	pos	win	Connected the frontend to the backend and the whole flow works end to end.
+career	pos	win	Got shortlisted for the internship interview at a startup.
+career	neg	struggle	Rejected from the internship I really wanted.
+career	neu	goal	I want to apply for a master's program in the US by 2029.
+career	pos	win	Our team was selected for the national innovation competition.
+career	neu	goal	Need to update my resume with the new projects before applications open.
+career	pos	win	Received a certificate for winning the college hackathon.
+career	neg	struggle	The interview went badly, I froze on the system design question.
+career	neu	reflection	Talking to seniors helped me understand what recruiters actually look for.
+career	pos	win	Cleared the first round of the coding assessment.
+career	neu	goal	Plan to prepare for GRE starting next summer.
+career	neg	struggle	No reply from any of the companies I emailed this month.
+career	pos	win	A professor agreed to guide me on a research paper.
+career	neu	goal	Aim to publish a paper before I finish my undergraduate degree.
+career	neu	reflection	Building real projects matters more for my profile than collecting certificates.
+career	pos	win	Got my first freelance payment for building a website.
+career	neg	struggle	Worried that my profile is not strong enough for top universities.
+career	neu	goal	Going to start writing my statement of purpose drafts early.
+career	pos	win	Was chosen as the project lead for our competition team.
+career	neu	reflection	Networking on LinkedIn feels awkward but it does open doors.
+career	pos	win	Presented our idea to the jury and they liked the impact angle.
+career	neg	struggle	Missed the deadline for the summer research fellowship.
+career	neu	goal	I will email three professors about research internships this week.
+career	pos	win	Got an offer for a remote internship in machine learning.
+career	neu	reflection	Long term goals feel clearer when I write down the next small step.
+career	neg	struggle	Comparing my resume with others online made me feel far behind.
+career	pos	win	Submitted the competition application before the deadline.
+career	neu	goal	Want to become an AI engineer who can build products independently.
+career	pos	win	Mock interview went well and the mentor said I explained clearly.
+career	neg	struggle	The placement test had questions I had never practised.
+career	neu	reflection	Startups seem like a good place to learn many skills quickly.
+career	pos	win	Our startup idea got positive feedback from an investor at the meetup.
+career	neu	goal	Plan to file a patent application for our invention with the team.
+career	neg	struggle	The scholarship application asks for documents I still do not have.
+career	pos	win	Got a recommendation letter promised from my department head.
+career	neu	goal	Need to research which universities have strong AI research labs.
+career	pos	win	My LinkedIn post about the project got noticed by a recruiter.
+career	neg	struggle	Feeling lost about whether to choose research or industry.
+career	neu	reflection	Every rejection email taught me something about my application.
+career	pos	win	Finished the online assessment for the summer internship.
+career	neu	goal	This month I will build a portfolio website for applications.
+career	pos	gratitude	Grateful to my mentor for reviewing my resume line by line.
+career	neg	struggle	The competition results got delayed and the waiting is stressful.
+career	pos	win	We made it to the final round of the startup pitch event.
+career	neu	reflection	Having a clear five year plan reduces my anxiety about the future.
+career	neu	goal	Want to get an internship at a research lab next summer.
+career	pos	win	The college featured our project in the newsletter.
+career	neg	struggle	I did not get selected for the club leadership role.
+career	neu	goal	Going to prepare for technical interviews with daily practice.
+career	pos	win	Signed up for the conference and my poster was accepted.
+career	neu	reflection	My dream university feels possible if I stay consistent for three years.
+health	pos	win	Went to the gym five days this week without missing a session.
+health	pos	win	Hit a new personal best of eighty kilograms on the deadlift.
+health	neg	struggle	Skipped my workout three times because I woke up late.
+health	neu	goal	Want to run five kilometres without stopping by next month.
+health	pos	win	Slept eight hours every night this week and I feel fresh.
+health	neg	struggle	Hurt my shoulder during bench press and had to rest.
+health	neu	reflection	My energy is much better on days I eat a proper breakfast.
+health	pos	win	Drank three litres of water every day this week.
+health	neu	goal	Plan to cut down sugar and eat more protein.
+health	neg	struggle	Caught a fever and stayed in bed for two days.
+health	pos	win	Completed a thirty day push up challenge.
+health	neu	reflection	Morning walks clear my head before classes.
+health	neg	struggle	Ate too much junk food during exam week.
+health	pos	win	Lost two kilograms with consistent diet and cardio.
+health	neu	goal	I will do stretching for fifteen minutes after every workout.
+health	neg	struggle	My sleep schedule is completely broken, sleeping at three am.
+health	pos	win	Ran my fastest five kilometre time today.
+health	neu	reflection	Lifting weights makes me feel more disciplined in other areas too.
+health	pos	win	Started doing yoga in the evenings and my back pain reduced.
+health	neg	struggle	Too tired after college to go for the evening run.
+health	neu	goal	Going to track my calories for the next two weeks.
+health	pos	win	Did my first full pull up without assistance.
+health	neg	struggle	Headaches all week from staring at the screen too long.
+health	neu	reflection	Rest days are part of training, not a sign of weakness.
+health	pos	win	Cooked healthy meals at home instead of ordering outside.
+health	neu	goal	Aim to increase my squat to one hundred kilograms this year.
+health	neg	struggle	Back pain from sitting at the desk for hours.
+health	pos	win	Played football for two hours and felt great after.
+health	neu	reflection	When I sleep early I wake up with better focus.
+health	pos	win	Kept my step count above ten thousand every day.
+health	neg	struggle	Missed leg day again because of the assignment rush.
+health	neu	goal	Want to learn proper form for overhead press from a coach.
+health	pos	win	My resting heart rate has dropped since I started running.
+health	neg	struggle	Got a cold and could not go to the gym all week.
+health	neu	reflection	Eating dinner late makes my sleep worse.
+health	pos	win	Finished a ten kilometre cycle ride with my friends.
+health	neu	goal	Plan to wake up at six and exercise before college.
+health	neg	struggle	Felt dizzy during the workout because I skipped lunch.
+health	pos	win	Did meditation and breathing exercises every morning this week.
+health	neu	reflection	Protein intake really matters for muscle recovery.
+health	pos	gratitude	Grateful for a healthy body that lets me train every day.
+health	neg	struggle	My knee started hurting after running on the road.
+health	pos	win	Reduced my screen time before bed and slept deeper.
+health	neu	goal	Next week I will add swimming to my routine.
+health	pos	win	Held a plank for three minutes today.
+health	neg	struggle	Gained weight again after the festival holidays.
+health	neu	reflection	A short walk after meals makes me feel lighter.
+health	pos	win	Visited the doctor and my blood reports came back normal.
+health	neu	goal	Going to follow a proper beginner strength program.
+health	pos	win	Walked to college every day instead of taking the bus.
+hobbies	pos	win	Won the district chess tournament with six points out of seven.
+hobbies	pos	win	Solved a mate in five puzzle that I had been stuck on for days.
+hobbies	neg	struggle	Lost three blitz games in a row because I blundered my queen.
+hobbies	neu	goal	Want to reach a rating of two thousand on Lichess this year.
+hobbies	pos	reflection	Watched Hajime no Ippo and the comeback episode gave me goosebumps.
+hobbies	neu	reflection	Endgame studies are boring but they make my games much stronger.
+hobbies	pos	win	Finished reading a novel in one weekend.
+hobbies	neu	goal	Plan to learn the Caro Kann defense properly.
+hobbies	neg	struggle	Played terribly in the rapid tournament and dropped forty rating points.
+hobbies	pos	win	Coached my chess student and he won his first game against a rated player.
+hobbies	neu	reflection	Drawing in the evenings relaxes me after long study days.
+hobbies	pos	win	Learned a new song on the guitar.
+hobbies	neu	goal	I will practise tactics puzzles for thirty minutes daily.
+hobbies	pos	win	Beat a two thousand rated player in a classical game.
+hobbies	neg	struggle	Got tilted after losing and kept playing bad games until midnight.
+hobbies	neu	reflection	Anime with comeback stories always motivates me to keep training.
+hobbies	pos	win	Completed the whole season of the anime in one week.
+hobbies	neu	goal	Want to analyse my lost games instead of just playing more.
+hobbies	pos	win	Finished a painting for my room wall.
+hobbies	neg	struggle	Wasted the weekend gaming instead of doing anything creative.
+hobbies	pos	win	Took photos at sunset and a few of them turned out beautiful.
+hobbies	neu	reflection	Chess teaches me patience in a way nothing else does.
+hobbies	pos	win	Reached a new peak rating in bullet chess.
+hobbies	neu	goal	Plan to read one book every month this year.
+hobbies	pos	win	Played cricket with friends and scored a half century.
+hobbies	neg	struggle	My opening preparation failed and I was lost by move twelve.
+hobbies	neu	reflection	Watching grandmaster games helps me understand middlegame plans.
+hobbies	pos	win	Learned to cook biryani from a video and it tasted amazing.
+hobbies	neu	goal	Want to start a small blog about chess tactics.
+hobbies	pos	win	Solved every puzzle in the knight fork theme.
+hobbies	neg	struggle	Lost on time in a winning position again.
+hobbies	pos	reflection	Rewatched my favourite movie and it felt even better this time.
+hobbies	neu	goal	Going to join the chess club tournament next month.
+hobbies	pos	win	Composed a small piece of music on the keyboard.
+hobbies	neu	reflection	Playing music is the one hobby where I forget about time.
+hobbies	pos	win	Finished a thousand piece jigsaw puzzle with my sister.
+hobbies	neg	struggle	Could not find any time for chess this week.
+hobbies	pos	win	Drew a strong grandmaster in a simultaneous exhibition.
+hobbies	neu	goal	Plan to learn some basic video editing for fun.
+hobbies	pos	gratitude	Thankful to my chess coach for teaching me how to calculate.
+hobbies	pos	win	Won the online arena tournament on Lichess.
+hobbies	neu	reflection	My favourite manga reminds me that hard work beats talent.
+hobbies	neg	struggle	Missed the anime episode release because of exams and got spoiled.
+hobbies	pos	win	Crossed one thousand puzzles solved on the tactics trainer.
+hobbies	neu	goal	Want to try badminton on weekends.
+hobbies	pos	win	Played board games with cousins and laughed the whole evening.
+hobbies	neu	reflection	Gardening on Sundays is surprisingly calming.
+hobbies	pos	win	Learned the Lucena position and won a rook endgame with it.
+hobbies	neg	struggle	My guitar practice has stopped completely for a month.
+hobbies	pos	win	Finished my sketchbook with a drawing every day.
+people	pos	gratitude	Had a long call with my parents and felt really supported.
+people	pos	reflection	Spent the evening with friends at the beach and laughed a lot.
+people	neg	struggle	Had an argument with my best friend over something small.
+people	neu	goal	Want to call my grandparents more often.
+people	pos	gratitude	My sister helped me prepare for the interview.
+people	neg	struggle	Feeling distant from my old school friends.
+people	neu	reflection	Listening more and talking less made the conversation better.
+people	pos	win	Helped my friend understand recursion and he passed the test.
+people	neu	goal	Plan to visit home during the holidays and spend time with family.
+people	neg	struggle	My roommate keeps playing loud music when I am studying.
+people	pos	gratitude	Thankful for my mom who cooked my favourite food today.
+people	neu	reflection	Good friends push you to grow instead of keeping you comfortable.
+people	pos	reflection	Celebrated my friend's birthday with a surprise party.
+people	neg	struggle	Felt left out when my friends planned a trip without me.
+people	neu	goal	I will apologise to my brother for shouting at him.
+people	pos	win	Made two new friends in the coding club.
+people	neg	struggle	My parents are worried about my late nights and we argued.
+people	neu	reflection	Teaching my junior made me realise how much I have learned.
+people	pos	gratitude	Grateful for my teammates who stayed late to finish the work.
+people	neg	struggle	Lost touch with a close friend after he moved to another city.
+people	pos	reflection	Dinner with the whole family felt warm and peaceful.
+people	neu	goal	Want to be more patient with my younger brother.
+people	pos	win	Resolved the misunderstanding with my friend and we are good now.
+people	neg	struggle	A classmate took credit for my work in the group presentation.
+people	neu	reflection	Spending time with my grandfather gives me a different perspective.
+people	pos	gratitude	My friend lent me his laptop when mine broke.
+people	neg	struggle	Feel lonely in the hostel on weekends.
+people	neu	goal	Plan to write a thank you message to my school teacher.
+people	pos	reflection	Went to a family wedding and met cousins after years.
+people	neg	struggle	My friend group is going through drama and I am stuck in the middle.
+people	pos	win	Organised the club event and everyone enjoyed it.
+people	neu	reflection	I should not take my parents' advice as criticism.
+people	pos	gratitude	Thankful for the seniors who guided us in the competition.
+people	neg	struggle	Had a fight with my dad about my career choice.
+people	neu	goal	Want to spend less time on my phone when I am with family.
+people	pos	reflection	My student thanked me for helping him improve at chess.
+people	neg	struggle	Nobody replied in the team group and I had to do everything alone.
+people	pos	win	Our team worked together really well this week.
+people	neu	reflection	Some friendships fade and that is a normal part of growing up.
+people	pos	gratitude	My best friend called just to check on me.
+people	neg	struggle	I said something hurtful to my mother and regret it.
+people	neu	goal	Going to plan a weekend outing with my college friends.
+people	pos	reflection	Played with my little cousins and forgot all my stress.
+people	neg	struggle	The group project partner did not show up again.
+people	pos	gratitude	Grateful for my father's sacrifices for my education.
+people	neu	reflection	Being honest with friends is hard but worth it.
+people	pos	win	Mentored a junior through their first hackathon.
+people	neg	struggle	Misunderstanding with my girlfriend made the whole day heavy.
+people	neu	goal	I want to reconnect with my school friends this month.
+people	pos	reflection	Neighbours invited us for a festival lunch and it was lovely.
+mind	neg	struggle	Felt anxious the whole day without any clear reason.
+mind	pos	reflection	I feel calm and content after a long time.
+mind	neg	struggle	Overthinking about the future kept me awake at night.
+mind	neu	goal	Want to journal every night to understand my thoughts better.
+mind	pos	reflection	Today I felt genuinely happy and proud of myself.
+mind	neg	struggle	Feeling burnt out and unmotivated to do anything.
+mind	neu	reflection	My mood depends a lot on whether I finished my plan for the day.
+mind	pos	gratitude	Grateful for the small peaceful moments this week.
+mind	neg	struggle	Felt jealous seeing my friend's success and I did not like that feeling.
+mind	neu	goal	Plan to practise gratitude by writing three good things daily.
+mind	pos	reflection	Felt confident and in control of my day.
+mind	neg	struggle	A wave of sadness hit me in the evening.
+mind	neu	reflection	Writing my worries down makes them feel smaller.
+mind	neg	struggle	Self doubt is making me question whether I am good enough.
+mind	pos	reflection	I feel excited about the year ahead.
+mind	neu	goal	I will take a few minutes of silence before reacting when I am angry.
+mind	neg	struggle	Stressed and overwhelmed with everything happening at once.
+mind	pos	reflection	Felt relieved after finally telling someone what was bothering me.
+mind	neu	reflection	Bad days do not mean a bad life, they pass.
+mind	neg	struggle	Got angry at small things all day and felt irritated.
+mind	pos	reflection	Felt peaceful sitting by the window watching the rain.
+mind	neu	goal	Want to stop comparing myself with others on social media.
+mind	neg	struggle	Feeling empty and bored even though there is a lot to do.
+mind	pos	reflection	I am proud of how much I have grown this year.
+mind	neu	reflection	My thoughts are clearer in the morning than at night.
+mind	neg	struggle	Nervous about the results and cannot focus on anything else.
+mind	pos	gratitude	Thankful that I could stay positive during a hard week.
+mind	neg	struggle	Felt like a failure after the exam even though it was just one test.
+mind	neu	goal	Plan to talk to a counsellor if the stress continues.
+mind	pos	reflection	Felt hopeful today, like things are finally moving.
+mind	neg	struggle	Lonely and low energy the whole weekend.
+mind	neu	reflection	Being kind to myself works better than being harsh.
+mind	pos	reflection	Laughed so much today that my mood completely changed.
+mind	neg	struggle	Frustrated with myself for wasting another day.
+mind	neu	goal	I want to be more mindful and less reactive this month.
+mind	pos	reflection	Woke up feeling motivated and full of energy.
+mind	neg	struggle	Fear of failing is stopping me from even starting.
+mind	neu	reflection	Silence and a cup of tea help me reset when I am stressed.
+mind	pos	reflection	Felt deep satisfaction after a productive day.
+mind	neg	struggle	Mentally exhausted and I just want to sleep.
+mind	pos	gratitude	Grateful for being alive and healthy and having chances.
+mind	neu	reflection	Emotions are information, not instructions.
+mind	neg	struggle	Panicked before the presentation and my hands were shaking.
+mind	pos	reflection	For the first time in weeks I felt at peace with myself.
+mind	neu	goal	Going to meditate for ten minutes when I feel overwhelmed.
+mind	neg	struggle	Guilty about not living up to my own expectations.
+mind	pos	reflection	Felt inspired after a long conversation about dreams.
+mind	neu	reflection	Some weeks are for growth and some are just for surviving.
+mind	neg	struggle	Mood swings all week made it hard to focus.
+mind	pos	reflection	I feel grateful and light today.
+habits	pos	win	Woke up at five thirty every day this week.
+habits	neg	struggle	Wasted three hours scrolling Instagram reels again.
+habits	neu	goal	Want to limit my phone screen time to two hours a day.
+habits	pos	win	Followed my daily schedule for seven days straight.
+habits	neg	struggle	Procrastinated the whole day and did nothing from my to do list.
+habits	neu	reflection	Delaying an impulse for ten minutes usually makes it disappear.
+habits	pos	win	Kept a ninety day streak of writing in my journal.
+habits	neg	struggle	Broke my no junk food streak after twelve days.
+habits	neu	goal	Plan to keep my phone in another room while studying.
+habits	pos	win	Did not open YouTube during study hours all week.
+habits	neg	struggle	Kept hitting snooze and woke up two hours late.
+habits	neu	reflection	Small daily habits compound into big results over a year.
+habits	pos	win	Made my bed and planned my day every morning this week.
+habits	neg	struggle	Binge watched series until four am instead of sleeping.
+habits	neu	goal	I will write a to do list every night before bed.
+habits	pos	win	Controlled the urge to buy something unnecessary online.
+habits	neg	struggle	Distracted by notifications every few minutes.
+habits	neu	reflection	Discipline is doing it even when I do not feel like it.
+habits	pos	win	Reduced my daily screen time from six hours to three.
+habits	neg	struggle	Lost my consistency after the holidays and the routine collapsed.
+habits	neu	goal	Want to build a habit of reading ten pages every day.
+habits	pos	win	Deleted the games from my phone and stayed off them all week.
+habits	neg	struggle	Gave in to the impulse and spent the night gaming.
+habits	neu	reflection	My best days start with a fixed morning routine.
+habits	pos	win	Tracked my habits in the planner every single day this month.
+habits	neg	struggle	I keep postponing important work until the last minute.
+habits	neu	goal	Plan to use the two minute rule to start difficult tasks.
+habits	pos	win	Stopped checking my phone first thing in the morning.
+habits	neg	struggle	Ignored my alarm and missed the morning class.
+habits	neu	reflection	Removing temptations works better than relying on willpower.
+habits	pos	win	Finished every task on my to do list today.
+habits	neg	struggle	Spent the whole weekend being lazy and unproductive.
+habits	neu	goal	I will turn off notifications during deep work sessions.
+habits	pos	win	Kept a twenty one day streak of no sugar.
+habits	neg	struggle	Doom scrolling news late at night again.
+habits	neu	reflection	Consistency matters more than motivation.
+habits	pos	win	Used the time blocking method and got everything done.
+habits	neg	struggle	Broke my routine because of a late night party.
+habits	neu	goal	Want to wake up at the same time even on weekends.
+habits	pos	win	Resisted the urge to quit when the task got boring.
+habits	neg	struggle	Too much time on reels and zero time on my goals.
+habits	neu	reflection	Tracking habits makes me honest about how I spend time.
+habits	pos	win	Followed the ten minute delay rule and skipped the unhealthy snack.
+habits	neg	struggle	My discipline completely fell apart this week.
+habits	neu	goal	Plan to review my week every Sunday evening.
+habits	pos	win	Kept my desk clean and organised all week.
+habits	neg	struggle	Checked my phone more than a hundred times today.
+habits	neu	reflection	Starting is the hardest part, after five minutes it gets easy.
+habits	pos	win	No social media for an entire week.
+habits	neu	goal	Going to build a habit of planning tomorrow every night.
+study	neg	struggle	The professor rushed through the chapter and nobody in class followed it.
+study	pos	win	Memorised every formula sheet for the electromagnetics paper.
+study	neu	goal	By Friday I should complete the tutorial sheets for numerical methods.
+study	neu	reflection	Flashcards are working well for remembering definitions.
+study	pos	win	Got an A grade in the mid semester for linear algebra.
+study	neg	struggle	Too sleepy during the lecture to absorb anything.
+study	neu	goal	Will read one chapter of the probability textbook every night.
+study	pos	win	Wrote clean notes for all the units of the course.
+study	neg	struggle	Lost marks for silly calculation mistakes again.
+study	neu	reflection	Asking questions in class feels awkward but helps a lot.
+study	pos	win	Finished the online course on statistics with a certificate.
+study	neg	struggle	Could not concentrate on the textbook for more than ten minutes.
+study	neu	goal	Plan to study optimisation algorithms properly during the break.
+study	pos	win	Understood the derivation of the softmax gradient in the lecture.
+study	neg	struggle	Assignment deadlines are piling up for three subjects.
+projects	neg	struggle	The server keeps timing out whenever many users connect.
+projects	pos	win	Wrote the README and recorded a demo video for the repo.
+projects	neu	goal	Plan to rewrite the backend in a cleaner structure.
+projects	pos	win	The website now scores a hundred on the accessibility audit.
+projects	neg	struggle	Spent hours on CSS just to center one button.
+projects	neu	reflection	Shipping early and fixing later works better than waiting for perfect.
+projects	pos	win	Trained the sentiment model and wrote the evaluation report.
+projects	neg	struggle	The code I wrote last month looks impossible to understand now.
+projects	neu	goal	Want to add charts and a search bar to the dashboard.
+projects	pos	win	Fixed every failing test before pushing the release.
+projects	neg	struggle	Ran out of free cloud credits in the middle of training.
+projects	neu	reflection	Pair programming with a friend found bugs I missed alone.
+projects	pos	win	Made the app work offline using local storage.
+projects	neu	goal	Going to learn TypeScript to make my code safer.
+projects	pos	win	Built a 3D scene with animations in the browser.
+career	pos	win	Got selected for the summer school on artificial intelligence.
+career	neg	struggle	Struggling to write a statement of purpose that sounds like me.
+career	neu	goal	Plan to talk with alumni studying abroad about admissions.
+career	pos	win	Our research abstract was accepted for the student symposium.
+career	neg	struggle	The job market news is making me nervous about placements.
+career	neu	reflection	A good recommendation letter comes from doing real work with a professor.
+career	pos	win	Completed the application form for the startup incubator.
+career	neg	struggle	Got waitlisted for the fellowship I applied to.
+career	neu	goal	Want to build skills that make me employable as an ML engineer.
+career	pos	win	The company invited me for the final HR round.
+career	neu	reflection	Competitions are a good way to build a profile and learn fast.
+career	neg	struggle	My teammates and I disagreed about the pitch deck before the deadline.
+career	pos	win	Our team was shortlisted for the innovation challenge finals.
+career	neu	goal	This year I want to lead a team project from start to finish.
+career	pos	win	Wrote my first draft of a research paper with my guide.
+health	neg	struggle	Hardly drank any water today and felt tired.
+health	pos	win	Finished my first half marathon training week.
+health	neu	goal	Plan to sleep before eleven every night this month.
+health	pos	win	Lifted heavier on squats than ever before.
+health	neg	struggle	Stomach upset after eating street food.
+health	neu	reflection	My body feels better when I train in the morning.
+health	pos	win	Cut down tea and coffee to one cup a day.
+health	neg	struggle	Too sore after leg day to walk properly.
+health	neu	goal	Want to get my body fat down before summer.
+health	pos	win	Climbed the hill near home without stopping to rest.
+health	neg	struggle	Slept only four hours because of the deadline.
+health	neu	reflection	Skipping meals makes me lose focus in the afternoon.
+health	pos	win	Played badminton for an hour and sweated a lot.
+health	neu	goal	Going to eat more fruits and vegetables every day.
+health	pos	win	My posture improved after the back exercises.
+hobbies	pos	win	Found a brilliant knight sacrifice in my blitz game.
+hobbies	neg	struggle	Missed an easy fork and threw away the game.
+hobbies	neu	goal	Want to study rook endgames for an hour this weekend.
+hobbies	pos	win	Beat my friend in a long classical chess game.
+hobbies	neu	reflection	Anime about sports reminds me that effort can beat talent.
+hobbies	pos	win	Finished drawing a portrait of my favourite character.
+hobbies	neg	struggle	Lost the final round of the online tournament on time.
+hobbies	neu	goal	Plan to learn a few songs on the flute.
+hobbies	pos	win	Read three chapters of my fantasy novel before bed.
+hobbies	neu	reflection	Playing guitar after dinner is my way of relaxing.
+hobbies	pos	win	Gained fifty rating points in rapid this week.
+hobbies	neg	struggle	Spent too long on puzzles and got frustrated.
+hobbies	neu	goal	Going to watch the new season of my favourite anime.
+hobbies	pos	win	Won a simultaneous game against our chess club captain.
+hobbies	neu	reflection	Photography makes me notice small beautiful things.
+people	pos	reflection	Went on a long walk with my father and talked about life.
+people	neg	struggle	My parents compared me with my cousin again.
+people	neu	goal	Plan to spend Sunday with my family without my phone.
+people	pos	gratitude	My friends threw me a surprise for my birthday.
+people	neg	struggle	Feeling misunderstood by the people around me.
+people	neu	reflection	My mother's advice always makes sense later.
+people	pos	win	Taught my student a new opening and he loved it.
+people	neg	struggle	My closest friend is moving to another country.
+people	neu	goal	Want to be a better listener to my friends.
+people	pos	reflection	Met my school friends after a year and it felt like old times.
+people	neg	struggle	Had to sit through an awkward family gathering.
+people	pos	gratitude	Grateful to my roommate for bringing food when I was sick.
+people	neu	reflection	Trust grows slowly and breaks quickly.
+people	pos	win	Helped my sister with her school project.
+people	neg	struggle	My team leader shouted at everyone in the meeting.
+mind	neg	struggle	Felt numb and disconnected all week.
+mind	pos	reflection	Felt deeply happy watching the sunset alone.
+mind	neu	reflection	Overthinking makes problems look bigger than they are.
+mind	neg	struggle	Worry about money kept running through my head.
+mind	pos	reflection	Felt brave today for speaking up in front of everyone.
+mind	neu	goal	Want to notice my negative thoughts and question them.
+mind	neg	struggle	Felt hopeless after another bad day.
+mind	pos	reflection	A wave of calm after finishing the hard task.
+mind	neg	struggle	Embarrassed about what I said and cannot stop replaying it.
+mind	neu	reflection	Feeling sad sometimes is part of being human.
+mind	pos	gratitude	Thankful for the inner strength I found this month.
+mind	neg	struggle	Restless and unable to relax even on the holiday.
+mind	pos	reflection	Felt motivated and clear headed after the walk.
+mind	neu	goal	Plan to take a mental health day when I feel drained.
+mind	neg	struggle	Scared that I am wasting my potential.
+habits	pos	win	Studied for two hours before touching my phone.
+habits	neg	struggle	Opened Netflix for one episode and watched six.
+habits	neu	goal	Want to use app timers to block social media after nine.
+habits	pos	win	Kept my no phone in bed rule for two weeks.
+habits	neg	struggle	Started the day late and the whole schedule fell apart.
+habits	neu	reflection	Writing down my urges helps me see the pattern.
+habits	pos	win	Did deep work for three hours with no distractions.
+habits	neg	struggle	Kept saying five more minutes and lost the whole evening.
+habits	neu	goal	Plan to batch all my messages into two checks a day.
+habits	pos	win	Finished the habit tracker month with ninety percent days done.
+habits	neg	struggle	Impulse shopping again even though I promised not to.
+habits	neu	reflection	Waking up early is easier when I sleep early.
+habits	pos	win	Replaced late night scrolling with reading a book.
+habits	neg	struggle	Ignored my own plan and played games all afternoon.
+habits	neu	goal	Going to follow a fixed weekly timetable from Monday.

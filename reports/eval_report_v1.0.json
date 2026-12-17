@@ -1,0 +1,537 @@
+{
+ "model_version": "1.0.0",
+ "sealed_sha256": "5c179b0a69ecaee4c2c71ac055d06df112249435319ae11f778f6f12a69d45df",
+ "sealed_sentences": 128,
+ "heads": {
+  "category": {
+   "accuracy": 0.914,
+   "macro_f1": 0.913,
+   "accuracy_with_typos": 0.844,
+   "majority_baseline_accuracy": 0.125,
+   "labels": [
+    "study",
+    "projects",
+    "career",
+    "health",
+    "hobbies",
+    "people",
+    "mind",
+    "habits"
+   ],
+   "confusion": [
+    [
+     13,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     13,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2
+    ],
+    [
+     0,
+     1,
+     15,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     15,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     14,
+     1,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     16,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     16,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     15
+    ]
+   ],
+   "per_class_f1": {
+    "study": 0.897,
+    "projects": 0.867,
+    "career": 0.968,
+    "health": 0.909,
+    "hobbies": 0.903,
+    "people": 0.941,
+    "mind": 0.941,
+    "habits": 0.882
+   },
+   "errors": [
+    {
+     "text": "attention mechanism still makes zero sense to me",
+     "true": "study",
+     "pred": "health"
+    },
+    {
+     "text": "studying with lofi music actually works for me",
+     "true": "study",
+     "pred": "hobbies"
+    },
+    {
+     "text": "thankful my friend shared his notes before the test",
+     "true": "study",
+     "pred": "people"
+    },
+    {
+     "text": "threejs scene lags like crazy on my old phone",
+     "true": "projects",
+     "pred": "habits"
+    },
+    {
+     "text": "writing the plan in markdown before coding saved so much time",
+     "true": "projects",
+     "pred": "habits"
+    },
+    {
+     "text": "the bot replies correctly now, felt like a magician",
+     "true": "projects",
+     "pred": "mind"
+    },
+    {
+     "text": "a strong github profile speaks louder than certificates",
+     "true": "career",
+     "pred": "projects"
+    },
+    {
+     "text": "grateful my fever is gone and i can train again",
+     "true": "health",
+     "pred": "mind"
+    },
+    {
+     "text": "my chess student beat his dad for the first time haha",
+     "true": "hobbies",
+     "pred": "people"
+    },
+    {
+     "text": "sketching is the only time my brain feels quiet",
+     "true": "hobbies",
+     "pred": "habits"
+    },
+    {
+     "text": "resisted ordering food online, saved money too",
+     "true": "habits",
+     "pred": "health"
+    }
+   ],
+   "keyword_baseline_accuracy": 0.82
+  },
+  "mood": {
+   "accuracy": 0.828,
+   "macro_f1": 0.829,
+   "accuracy_with_typos": 0.727,
+   "majority_baseline_accuracy": 0.383,
+   "labels": [
+    "neg",
+    "neu",
+    "pos"
+   ],
+   "confusion": [
+    [
+     35,
+     2,
+     3
+    ],
+    [
+     5,
+     32,
+     2
+    ],
+    [
+     8,
+     2,
+     39
+    ]
+   ],
+   "per_class_f1": {
+    "neg": 0.795,
+    "neu": 0.853,
+    "pos": 0.839
+   },
+   "errors": [
+    {
+     "text": "maths internal was a disaster, didnt even finish half the paper",
+     "true": "neg",
+     "pred": "pos"
+    },
+    {
+     "text": "attention mechanism still makes zero sense to me",
+     "true": "neg",
+     "pred": "neu"
+    },
+    {
+     "text": "this sunday full revision of statistics",
+     "true": "neu",
+     "pred": "pos"
+    },
+    {
+     "text": "solving PYQs shows exactly which topics come again and again",
+     "true": "neu",
+     "pred": "neg"
+    },
+    {
+     "text": "the dataset has so many missing values, cleaning is a nightmare",
+     "true": "neg",
+     "pred": "neu"
+    },
+    {
+     "text": "the bot replies correctly now, felt like a magician",
+     "true": "pos",
+     "pred": "neg"
+    },
+    {
+     "text": "ate pizza and burgers every day of exam week",
+     "true": "neg",
+     "pred": "pos"
+    },
+    {
+     "text": "when i skip cardio my mood drops too",
+     "true": "neu",
+     "pred": "neg"
+    },
+    {
+     "text": "ran 7km without stopping for the first time",
+     "true": "pos",
+     "pred": "neg"
+    },
+    {
+     "text": "did yoga every morning and back feels way better",
+     "true": "pos",
+     "pred": "neu"
+    },
+    {
+     "text": "two eggs and oats in the morning keeps me full till lunch",
+     "true": "neu",
+     "pred": "neg"
+    },
+    {
+     "text": "lost 3 kgs this month with diet and running",
+     "true": "pos",
+     "pred": "neg"
+    },
+    {
+     "text": "learn the queens gambit declined this month",
+     "true": "neu",
+     "pred": "pos"
+    },
+    {
+     "text": "call appa this weekend and actually talk properly",
+     "true": "neu",
+     "pred": "neg"
+    },
+    {
+     "text": "family dinner after so long, everyone was laughing",
+     "true": "pos",
+     "pred": "neg"
+    },
+    {
+     "text": "patched things up with my friend after the fight",
+     "true": "pos",
+     "pred": "neg"
+    },
+    {
+     "text": "the right friends make every hard week easier",
+     "true": "neu",
+     "pred": "neg"
+    },
+    {
+     "text": "my cousin drove me to the exam centre at 6am",
+     "true": "pos",
+     "pred": "neg"
+    },
+    {
+     "text": "random anxiety all day, couldnt calm down",
+     "true": "neg",
+     "pred": "pos"
+    },
+    {
+     "text": "so excited for next year, big things coming",
+     "true": "pos",
+     "pred": "neu"
+    },
+    {
+     "text": "woke up at 5am all 7 days",
+     "true": "pos",
+     "pred": "neg"
+    },
+    {
+     "text": "resisted ordering food online, saved money too",
+     "true": "pos",
+     "pred": "neg"
+    }
+   ]
+  },
+  "type": {
+   "accuracy": 0.758,
+   "macro_f1": 0.765,
+   "accuracy_with_typos": 0.695,
+   "majority_baseline_accuracy": 0.273,
+   "labels": [
+    "win",
+    "goal",
+    "struggle",
+    "reflection",
+    "gratitude"
+   ],
+   "confusion": [
+    [
+     26,
+     0,
+     6,
+     2,
+     1
+    ],
+    [
+     3,
+     19,
+     1,
+     0,
+     0
+    ],
+    [
+     5,
+     0,
+     30,
+     5,
+     0
+    ],
+    [
+     1,
+     2,
+     3,
+     17,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     1,
+     5
+    ]
+   ],
+   "per_class_f1": {
+    "win": 0.743,
+    "goal": 0.864,
+    "struggle": 0.741,
+    "reflection": 0.708,
+    "gratitude": 0.769
+   },
+   "errors": [
+    {
+     "text": "maths internal was a disaster, didnt even finish half the paper",
+     "true": "struggle",
+     "pred": "win"
+    },
+    {
+     "text": "attention mechanism still makes zero sense to me",
+     "true": "struggle",
+     "pred": "reflection"
+    },
+    {
+     "text": "this sunday full revision of statistics",
+     "true": "goal",
+     "pred": "win"
+    },
+    {
+     "text": "solving PYQs shows exactly which topics come again and again",
+     "true": "reflection",
+     "pred": "struggle"
+    },
+    {
+     "text": "writing the plan in markdown before coding saved so much time",
+     "true": "reflection",
+     "pred": "goal"
+    },
+    {
+     "text": "the dataset has so many missing values, cleaning is a nightmare",
+     "true": "struggle",
+     "pred": "reflection"
+    },
+    {
+     "text": "small working prototype > perfect plan",
+     "true": "reflection",
+     "pred": "goal"
+    },
+    {
+     "text": "the bot replies correctly now, felt like a magician",
+     "true": "win",
+     "pred": "reflection"
+    },
+    {
+     "text": "no callbacks from the 10 companies i applied to",
+     "true": "struggle",
+     "pred": "win"
+    },
+    {
+     "text": "new PR on bench, 70kg for 5 reps",
+     "true": "win",
+     "pred": "struggle"
+    },
+    {
+     "text": "ate pizza and burgers every day of exam week",
+     "true": "struggle",
+     "pred": "win"
+    },
+    {
+     "text": "when i skip cardio my mood drops too",
+     "true": "reflection",
+     "pred": "struggle"
+    },
+    {
+     "text": "ran 7km without stopping for the first time",
+     "true": "win",
+     "pred": "struggle"
+    },
+    {
+     "text": "twisted my ankle playing football",
+     "true": "struggle",
+     "pred": "win"
+    },
+    {
+     "text": "did yoga every morning and back feels way better",
+     "true": "win",
+     "pred": "reflection"
+    },
+    {
+     "text": "two eggs and oats in the morning keeps me full till lunch",
+     "true": "reflection",
+     "pred": "struggle"
+    },
+    {
+     "text": "lost 3 kgs this month with diet and running",
+     "true": "win",
+     "pred": "struggle"
+    },
+    {
+     "text": "ippo vs sendo episode was insane, best anime fight ever",
+     "true": "reflection",
+     "pred": "win"
+    },
+    {
+     "text": "learn the queens gambit declined this month",
+     "true": "goal",
+     "pred": "win"
+    },
+    {
+     "text": "got tilted and lost 8 bullet games in a row",
+     "true": "struggle",
+     "pred": "win"
+    },
+    {
+     "text": "amma made my favourite payasam today, felt so loved",
+     "true": "gratitude",
+     "pred": "reflection"
+    },
+    {
+     "text": "call appa this weekend and actually talk properly",
+     "true": "goal",
+     "pred": "struggle"
+    },
+    {
+     "text": "helped my teammate fix his code and he was so happy",
+     "true": "win",
+     "pred": "gratitude"
+    },
+    {
+     "text": "patched things up with my friend after the fight",
+     "true": "win",
+     "pred": "struggle"
+    },
+    {
+     "text": "my cousin drove me to the exam centre at 6am",
+     "true": "gratitude",
+     "pred": "struggle"
+    },
+    {
+     "text": "random anxiety all day, couldnt calm down",
+     "true": "struggle",
+     "pred": "reflection"
+    },
+    {
+     "text": "totally burnt out, zero motivation",
+     "true": "struggle",
+     "pred": "reflection"
+    },
+    {
+     "text": "feeling like im not good enough",
+     "true": "struggle",
+     "pred": "reflection"
+    },
+    {
+     "text": "woke up at 5am all 7 days",
+     "true": "win",
+     "pred": "struggle"
+    },
+    {
+     "text": "phone stays outside the room during study time",
+     "true": "goal",
+     "pred": "win"
+    },
+    {
+     "text": "resisted ordering food online, saved money too",
+     "true": "win",
+     "pred": "struggle"
+    }
+   ]
+  }
+ },
+ "multi_topic_notes": {
+  "notes": 56,
+  "both_topics_found": 0.75,
+  "at_least_one_found": 1.0
+ }
+}
