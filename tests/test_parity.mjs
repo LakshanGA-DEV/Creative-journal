@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { Analyzer } = require('../app/model.js');
 const model = JSON.parse(readFileSync(new URL('../app/model/journal-model.json', import.meta.url)));
-const buf = readFileSync(new URL('../app/model/vectors.bin', import.meta.url));
+const buf = Buffer.from(readFileSync(new URL('../app/model/vectors.b64.txt', import.meta.url), 'utf8'), 'base64');
 const a = Analyzer(model, buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 const fx = JSON.parse(readFileSync(new URL('./fixtures/parity.json', import.meta.url)));
 let worst = 0, n = 0;

@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class Model:
     def __init__(self):
         self.m = json.load(open(os.path.join(ROOT, "app", "model", "journal-model.json")))
-        self.vec = Vectors(os.path.join(ROOT, "app", "model", "vectors.bin"))
+        self.vec = Vectors(os.path.join(ROOT, "ml", "vectors.bin"))
         self.lex = []
         for name, words in self.m["lexicon"]:
             vs = [self.vec.get(w) for w in words]
