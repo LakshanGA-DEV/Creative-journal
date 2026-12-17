@@ -12,9 +12,9 @@ Creative Journal is that jar, built digitally. It is a calm 3D room with a glass
 
 - **A 3D room built entirely in code:** white walls with panelling, a window with blue sky and slowly drifting clouds, curtains, a wooden desk with the glass jar, a wall clock that shows the real time, and a flower pot on its own side table. No downloaded 3D models.
 - **Five yellow sticky notes on the wall** with my reminders in royal-blue handwriting: *Never ever give up*, *Just do it*, *Remember the goal*, *Just manifest everything*, *Control and delay the impulses for 10 minutes*. Tapping one shows it full size.
-- **Cartoon wind:** every few seconds, light-blue wind streaks blow in from the window. The curtains billow, the corners of the wall notes lift, and the plant's leaves and flowers sway as the gust reaches them.
-- **Writing a note:** the **New journal +** button unfolds a white sticky note in two folds. The three colours sit above the note, and the one I pick spreads across the paper like ink. While I write, the AI shows which life areas the note is about and suggests a colour from my words.
-- **Dropping it in:** the note folds back up, the cork lid lifts, and the folded note flies across the room and lands on the pile in the jar. A small tag on the jar counts the notes.
+- **A real breeze:** a steady breeze with gusts now and then, and no drawn wind lines. You see it in what it moves: the curtains billow and ripple, the corners of the wall notes lift, and the plant's stems and leaves sway. Each of these moves on its own spring, so it lags behind a gust and settles by itself. Things further from the window react later, a faint beam of sunlight comes through the window, and dust drifts in it.
+- **Writing a note:** the **New journal +** button unfolds a white sticky note in two folds. The three colours sit above the note, and the paper fades to the one I pick. While I write, the AI shows which life areas the note is about and suggests a colour from my words.
+- **Dropping it in:** the note folds back up. The cork is lifted off and laid on the desk, the folded note is carried over to the jar, and it falls in with gravity and settles on the pile. A small tag on the jar counts the notes.
 - **AI insights:** 8 life areas (study, projects, career, health, hobbies and chess, people, mind and feelings, habits and discipline), mood, and the sentences that are wins, goals, struggles or gratitude. The insights panel shows:
   - a strip of the year's weeks, each coloured by that week's notes
   - what my notes are about
@@ -22,7 +22,7 @@ Creative Journal is that jar, built digitally. It is a calm 3D room with a glass
   - goals I set and whether a later win followed them up
   - where the hard moments came from
 - **Monthly review:** that month's notes float out of the jar and spread out as cards to read, edit or delete (with undo).
-- **Year review, "Empty the jar":** the jar tips over, every note pours out onto the desk, and I get the whole year: summary, week colours and all notes grouped by month. Closing it puts every note back. Nothing is deleted.
+- **Year review, "Empty the jar":** the jar tips over its edge until it is almost lying on its side, and the notes slide out onto the desk. Then I get the whole year: summary, week colours and all notes grouped by month. Closing it puts every note back and the cork goes back on. Nothing is deleted.
 - **Mindscape view:** the same idea as my [Mindscape Studio](https://github.com/LakshanGA-DEV/mindscape-studio-) project. My writing becomes a 3D map that assembles itself: glowing hubs for life areas, notes as small squares, threads between notes that share ideas, and a "Play my year" walkthrough that travels through the notes in order.
 - **Claude as an extra option:** when the page is opened on claude.ai, Claude can read the notes too (the on-device model stays as the backup) and can write an honest month or year reflection. Elsewhere these options are hidden, and everything else still works.
 - **Saving:** notes are kept in the browser and, when signed in on claude.ai, in my private storage there. There is also a copy-and-paste backup.
@@ -72,7 +72,7 @@ This project was built **with AI assistance**. Being clear about that matters to
 | Choosing the direction: on-device AI with no API key and Claude as an extra option, any number of notes, a private Claude page, approving the plan | Me |
 | Writing the 3D scene, the app code, the training and evaluation scripts, the training and test sentences, the tests and the first draft of this README | AI-assisted: Claude (Anthropic) |
 | The word vectors | spaCy's `en_core_web_md`, compressed in my Mindscape Studio project |
-| Making sure it works | A parity test between Python and JavaScript, plus 60 browser checks. The project does not rely on trusting the AI's output |
+| Making sure it works | A parity test between Python and JavaScript, plus 85 browser checks. The project does not rely on trusting the AI's output |
 
 If I rewrite or extend parts of the code myself, I will list them here so it stays clear what is independent work and what was AI-assisted.
 
@@ -80,7 +80,8 @@ If I rewrite or extend parts of the code myself, I will list them here so it sta
 
 | Layer | Choice | Why |
 |---|---|---|
-| 3D | three.js 0.186 (bundled in `app/vendor/three`, so the page needs no CDN) | Every model is built in code: lathe-turned glass jar with real transmission, shape-cut wall with a window opening, bendable plant stems, cloth-like curtains, shader wind streaks |
+| 3D | three.js 0.186 (bundled in `app/vendor/three`, so the page needs no CDN) | Every model is built in code: lathe-turned glass jar with real transmission, shape-cut wall with a window opening, bendable plant stems, cloth-like curtains, clouds made from fractal noise |
+| Motion | Damped springs driven by a noise-based breeze; gravity for falling notes | Movement lags, overshoots a little and settles, like real objects, at any frame rate |
 | App | One HTML page with plain JavaScript modules | Simple to host as a claude.ai page or any static host |
 | AI | Python (scikit-learn, NumPy, SciPy) for training, plain JavaScript for running | Small, fast (about 0.6 ms per note), no network |
 | Storage | `localStorage`, plus the claude.ai artifact database when signed in | Notes survive reloads and can sync between devices |
@@ -111,6 +112,7 @@ python3 tests/test_app.py         # set CHROME_PATH if Chrome is not at /usr/bin
 ```
 
 `test_app.py` covers:
+- every panel and view opening and closing with its own button, with an empty jar and with notes, on a laptop and on a phone, including that nothing covers the close button
 - the note unfolding white and standing out from the dimmed room (5.7:1 contrast)
 - every paper colour and its text contrast (7.6:1 or more)
 - the AI tags, dropping a note in, the lid closing again, and reloading
@@ -118,9 +120,11 @@ python3 tests/test_app.py         # set CHROME_PATH if Chrome is not at /usr/bin
 - insights, monthly review, delete and undo, year review, Mindscape and settings
 - keyboard focus staying inside dialogs
 - a 60 fps smoothness probe through two wind gusts (no jumps in the curtain, quote notes or plant)
-- a phone-size screen
+- a phone-size screen: tapping the sticky pad, the jar and the wall quotes, dragging to look around, and the year review
+- a short phone screen, where the editor scrolls so every part stays reachable
+- the jar staying upright when nothing is happening
 
-Last run: 60 / 60 passed, and the parity test passed.
+Last run: 85 / 85 passed, and the parity test passed.
 
 ## Project layout
 
@@ -132,12 +136,20 @@ tests/        Playwright checks, parity test, test harness
 docs/         screenshots
 ```
 
+## Changes
+
+- **1.1:**
+  - The Mindscape view could not be closed when the jar was empty (a message layer sat over the buttons). This is fixed, and every panel's close button is now tested.
+  - Motion moved from cartoon to real-world: no wind lines, spring-based plant and curtains, gravity drops, natural clouds, sunlight and dust, a quartz-style clock.
+  - The year review now tips the jar properly, with the notes inside it.
+  - The editor stays usable with a phone keyboard open.
+
 ## Limitations
 
 - **The test sentences were written with AI help, not taken from my real notes.** Real accuracy will probably be lower. I plan to label some of my own notes later for an honest check.
 - **The model reads wording, not meaning.** It can miss a second topic in one sentence, and sarcasm or mixed feelings can confuse the mood.
 - **Goal follow-up is a word-overlap rule.** A goal counts as done when a later win shares key words with it.
-- **Smoothness was measured on a software GPU** by stepping the animation, not on a phone. Weaker phones get a lighter glass and lower resolution automatically.
+- **Smoothness was measured on a software GPU** by stepping the animation, not on a real phone or laptop GPU. Weaker phones get a lighter glass and lower resolution automatically.
 - **Claude features only work on claude.ai,** and send the note text to Claude when you use them.
 - **Pure yellow and white are close in brightness.** The yellow wall notes stand out from the white wall by colour and shadow, not by brightness alone.
 

@@ -77,7 +77,7 @@ export function createMindscape(canvas, labelLayer, opts = {}) {
     // assemble: hubs pop in, notes fly out from the centre (the jar) in date order, threads draw themselves
     const bid = ++buildId, R0 = opts.reduced && opts.reduced();
     const later = (ms, fn) => setTimeout(() => { if (bid === buildId && running) fn(); }, R0 ? 0 : ms);
-    hubs.forEach((h, i) => later(i * 90, () => tween(0.6, k => { h.g.scale.setScalar(Math.max(0.001, k)); h.lbl.style.opacity = Math.min(1, k); }, ease.back)));
+    hubs.forEach((h, i) => later(i * 90, () => tween(0.6, k => { h.g.scale.setScalar(Math.max(0.001, k)); h.lbl.style.opacity = Math.min(1, k); }, ease.out)));
     noteMeshes.forEach((m, i) => later(500 + i * Math.min(70, 2400 / list.length), () => tween(0.9, k => { m.position.lerpVectors(new THREE.Vector3(0, -0.6, 0), m.userData.home, k); m.position.y += Math.sin(k * Math.PI) * 0.8; m.scale.setScalar(Math.max(0.001, k)); }, ease.inOut)));
     const totalSeg = segs.length / 3;
     tween(1.2 + Math.min(2.4, list.length * 0.07), k => { lg.setDrawRange(0, Math.floor(totalSeg * Math.max(0, (k - 0.3) / 0.7) / 2) * 2); if (thread) thread.geometry.setDrawRange(0, Math.floor(thread.userData.total * Math.max(0, (k - 0.45) / 0.55) / 3) * 3); }, t2 => t2);

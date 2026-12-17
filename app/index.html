@@ -37,15 +37,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nav button:hover{background:var(--surface)}
 .nav svg{width:20px;height:20px;flex:none}
 @media (max-width:760px){.nav button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.nav button{padding:0;width:44px;justify-content:center}.brand h1{font-size:26px}}
-.fab{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 26px 0 20px;border:0;border-radius:999px;background:var(--royalBg);color:var(--onRoyal);font-weight:800;font-size:17px;box-shadow:0 10px 30px rgba(35,67,168,.35),0 2px 6px rgba(0,0,0,.15);transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
-.fab:hover{transform:translateX(-50%) translateY(-2px) scale(1.03)}
-.fab:active{transform:translateX(-50%) scale(.97)}
+.fab{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 26px 0 20px;border:0;border-radius:999px;background:var(--royalBg);color:var(--onRoyal);font-weight:800;font-size:17px;box-shadow:0 10px 30px rgba(35,67,168,.35),0 2px 6px rgba(0,0,0,.15);transition:transform .2s ease,box-shadow .2s ease}
+@media (hover:hover){.fab:hover{transform:translateX(-50%) translateY(-1px);box-shadow:0 12px 32px rgba(35,67,168,.4),0 2px 6px rgba(0,0,0,.15)}}
+.fab:active{transform:translateX(-50%) translateY(1px)}
 .fab .plus{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
 .hint{position:fixed;left:16px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 92px));z-index:4;font-size:13px;font-weight:700;color:#4A5160;background:rgba(255,255,255,.8);border-radius:10px;padding:6px 10px;pointer-events:none;transition:opacity .6s}
 .toasts{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;display:grid;gap:8px;width:min(92vw,440px)}
-.toast{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#1E2433;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;font-weight:600;box-shadow:0 10px 24px rgba(0,0,0,.2);animation:tin .35s cubic-bezier(.2,.9,.3,1.2)}
+.toast{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#1E2433;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;font-weight:600;box-shadow:0 10px 24px rgba(0,0,0,.2);animation:tin .3s ease-out}
 .toast button{min-height:36px;border-radius:10px;border:0;background:#fff;color:#1E2433;font-weight:800;padding:0 12px}
-@keyframes tin{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}}
 .loading{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#F4F3EF;transition:opacity .7s}
 .loading .jar{width:64px;height:78px;border:3px solid #BFD3E6;border-radius:14px 14px 18px 18px;position:relative;margin:0 auto 16px}
 .loading .jar::before{content:"";position:absolute;left:12px;right:12px;top:-12px;height:12px;background:#C7A06E;border-radius:5px}
@@ -73,21 +73,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <!-- ===================== the note editor ===================== -->
 <style>
-.editor{position:fixed;inset:0;z-index:30;display:grid;place-items:center}
-.scrim{position:absolute;inset:0;background:rgba(17,22,36,.58);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .45s}
-.ed-wrap{position:relative;display:grid;justify-items:center;gap:12px;width:min(94vw,470px);padding:12px}
+.editor{position:fixed;left:0;right:0;top:0;height:100%;height:100dvh;z-index:30;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+.scrim{position:fixed;inset:0;background:rgba(17,22,36,.58);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .45s}
+.ed-wrap{position:relative;display:grid;justify-items:center;gap:12px;width:min(94vw,470px);padding:12px;margin:auto}
 .ed-top{display:grid;justify-items:center;gap:8px;transition:opacity .3s,transform .3s}
 .weekline{color:#fff;font-weight:800;font-size:14px;letter-spacing:.2px;background:rgba(255,255,255,.12);padding:4px 12px;border-radius:999px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.swatches button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border-radius:999px;border:2px solid transparent;background:#fff;color:#1E2433;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .2s cubic-bezier(.3,1.5,.5,1),border-color .2s}
+.swatches button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border-radius:999px;border:2px solid transparent;background:#fff;color:#1E2433;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .2s ease,border-color .2s ease}
 .swatches button i{width:28px;height:28px;border-radius:50%;border:2px solid rgba(0,0,0,.12)}
-.swatches button[aria-checked=true]{border-color:#1E2433;transform:translateY(-2px) scale(1.04)}
-.swatches button:hover{transform:translateY(-2px)}
+.swatches button[aria-checked=true]{border-color:#1E2433;box-shadow:0 4px 14px rgba(0,0,0,.18),inset 0 0 0 1px #1E2433}
+@media (hover:hover){.swatches button:hover{transform:translateY(-1px)}}
 .suggest{min-height:22px;color:#E8ECF7;font-size:13px;font-weight:700}
 .suggest button{border:0;background:none;color:#fff;text-decoration:underline;font-weight:800;padding:2px 4px;min-height:30px}
-.paper-stage{perspective:1300px;width:min(84vw,380px,52vh);aspect-ratio:1}
+.paper-stage{perspective:1300px;width:min(84vw,380px,52vh);width:min(84vw,380px,48dvh);min-width:220px;aspect-ratio:1}
 .paper{--paper:#FFFFFF;position:relative;width:100%;height:100%;transform-style:preserve-3d;will-change:transform}
-.fold{position:absolute;left:0;right:0;height:calc(100% / 3 + 1px);background:var(--paper);transition:background-color .5s;backface-visibility:visible;transform-style:preserve-3d}
+.fold{position:absolute;left:0;right:0;height:calc(100% / 3 + 1px);background:var(--paper);transition:background-color .6s ease;backface-visibility:visible;transform-style:preserve-3d}
 .f-mid,.f-bot{box-shadow:inset 0 1px 0 rgba(0,0,0,.045)}
 .paper::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:4px;background:linear-gradient(160deg,rgba(255,255,255,.4),rgba(255,255,255,0) 35%,rgba(0,0,0,.035));transition:opacity .25s}
 .paper.is-folded::before{opacity:0}
@@ -96,8 +96,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .f-mid{top:calc(100% / 3);}
 .f-bot{top:calc(200% / 3);transform-origin:50% 0;border-radius:0 0 6px 2px}
 .paper .edge{position:absolute;inset:0;border:1px solid rgba(20,30,50,.10);border-radius:4px;box-shadow:0 26px 50px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.18);pointer-events:none;transition:opacity .25s}
-.ink{position:absolute;inset:0;border-radius:4px;pointer-events:none;clip-path:circle(0% at 50% 0%);opacity:0}
-.ink.go{transition:clip-path .65s cubic-bezier(.25,.8,.3,1);opacity:1}
 .paper textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;background:transparent;padding:26px 24px 20px;font:19px/1.55 var(--hand);color:var(--paperInk);outline:none;transition:opacity .3s}
 .paper textarea::placeholder{color:rgba(20,27,41,.45)}
 .paper .count{position:absolute;right:12px;bottom:8px;font-size:12px;font-weight:700;color:rgba(27,35,51,.5);pointer-events:none}
@@ -106,8 +104,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .paper.is-folded textarea,.paper.is-folded .count,.paper.is-folded .edge{opacity:0}
 .paper.anim textarea,.paper.anim .edge{transition:opacity .3s .5s}
 .paper.anim.is-folded textarea,.paper.anim.is-folded .edge{transition-delay:0s}
-.paper.anim .f-top,.paper.anim .f-bot{transition:transform .46s cubic-bezier(.3,.85,.3,1.12),background-color .5s}
-.paper.anim .f-bot{transition-delay:.16s}
+.paper.anim .f-top,.paper.anim .f-bot{transition:transform .55s cubic-bezier(.45,.05,.25,1),background-color .6s ease}
+.paper.anim .f-bot{transition-delay:.2s}
 .paper.anim .fold::after{transition:opacity .23s}
 .paper.mid-fold .f-top::after,.paper.mid-fold .f-bot::after{opacity:.16}
 .ai-line{min-height:28px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
@@ -137,7 +135,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
     <div class="paper-stage"><div class="paper is-folded" id="paper">
       <div class="fold f-top"></div><div class="fold f-mid"></div><div class="fold f-bot"></div>
-      <div class="ink" id="ink"></div><div class="edge"></div>
+      <div class="edge"></div>
       <label for="noteText" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your journal note</label>
       <textarea id="noteText" maxlength="1200" placeholder="What happened this week? Wins, struggles, people, plans…"></textarea>
       <div class="count" id="count"></div>
@@ -230,8 +228,8 @@ textarea.paste{width:100%;min-height:110px;border-radius:12px;border:1px solid v
 .spread .grid{flex:1;overflow:auto;padding:6px 18px 60px;max-width:1240px;width:100%;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;align-content:start}
 .spread .yearsum{grid-column:1/-1;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
 .spread h4{grid-column:1/-1;margin:14px 0 -4px;font:700 28px/1 var(--script);color:var(--ink)}
-.card{position:relative;aspect-ratio:1;border:0;padding:16px 16px 12px;text-align:left;border-radius:3px;color:var(--paperInk);box-shadow:0 10px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:6px;transform:rotate(var(--r,0deg));transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
-.card:hover{transform:rotate(0) translateY(-3px) scale(1.02);box-shadow:0 16px 30px rgba(0,0,0,.18)}
+.card{position:relative;aspect-ratio:1;border:0;padding:16px 16px 12px;text-align:left;border-radius:3px;color:var(--paperInk);box-shadow:0 10px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:6px;transform:rotate(var(--r,0deg));transition:transform .2s ease,box-shadow .2s ease}
+@media (hover:hover){.card:hover{transform:rotate(var(--r,0deg)) translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,.18)}}
 .card.red{background:var(--red)}.card.yellow{background:var(--yellow)}.card.green{background:var(--green)}
 .card .d{font-weight:800;font-size:12px;opacity:.75}
 .card .t{font:17px/1.4 var(--hand);overflow:hidden;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;flex:1}
@@ -239,15 +237,15 @@ textarea.paste{width:100%;min-height:110px;border-radius:12px;border:1px solid v
 .card .c span{font-size:11px;font-weight:800;background:rgba(255,255,255,.55);border-radius:99px;padding:1px 7px}
 .card.sample::after{content:"Sample";position:absolute;top:8px;right:10px;font-size:11px;font-weight:800;opacity:.6}
 .one{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(17,22,36,.55)}
-.one .big{width:min(92vw,460px);max-height:86vh;overflow:auto;border-radius:4px;padding:22px 22px 18px;color:var(--paperInk);box-shadow:0 30px 60px rgba(0,0,0,.35);animation:pop .4s cubic-bezier(.2,.9,.3,1.15)}
+.one .big{width:min(92vw,460px);max-height:86vh;overflow:auto;border-radius:4px;padding:22px 22px 18px;color:var(--paperInk);box-shadow:0 30px 60px rgba(0,0,0,.35);animation:pop .3s ease-out}
 .one .big.red{background:var(--red)}.one .big.yellow{background:var(--yellow)}.one .big.green{background:var(--green)}
 .one .big p{font:19px/1.55 var(--hand);white-space:pre-wrap;margin:8px 0 12px}
 .one .big .meta{font-weight:800;font-size:13px;opacity:.75}
 .one .big .row{margin-top:10px}
 .one .big .btn.plain{background:rgba(255,255,255,.7);color:#141B29;border-color:rgba(0,0,0,.1)}
 .one .big ul{margin:6px 0 0;padding-left:18px;font-size:14px}
-@keyframes pop{from{opacity:0;transform:scale(.85) rotate(-3deg)}}
-.quote{width:min(84vw,380px);aspect-ratio:1;background:linear-gradient(#FFE98F,#FFE27A 20%,#F8D85F);display:grid;place-items:center;padding:30px;text-align:center;font:700 clamp(40px,10vw,64px)/1.05 var(--script);color:#1F3FA6;box-shadow:0 30px 60px rgba(0,0,0,.35);animation:pop .45s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.quote{width:min(84vw,380px);aspect-ratio:1;background:linear-gradient(#FFE98F,#FFE27A 20%,#F8D85F);display:grid;place-items:center;padding:30px;text-align:center;font:700 clamp(40px,10vw,64px)/1.05 var(--script);color:#1F3FA6;box-shadow:0 30px 60px rgba(0,0,0,.35);animation:pop .3s ease-out}
 </style>
 <div class="spread" id="spread" role="dialog" aria-modal="true" aria-labelledby="spTitle" hidden>
   <header><div><h2 id="spTitle"></h2><p class="sub" id="spSub"></p></div><button class="btn plain" id="spClose">Put notes back</button></header>
@@ -265,21 +263,22 @@ textarea.paste{width:100%;min-height:110px;border-radius:12px;border:1px solid v
 .mind header p{margin:4px 0 0;font-size:13px;color:#A9B6D6;font-weight:700;max-width:46ch}
 .mind .ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .mind .ctl button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-weight:800}
-.mind .card2{position:absolute;left:16px;bottom:16px;width:min(92vw,360px);border-radius:4px;padding:16px;color:#141B29;box-shadow:0 20px 40px rgba(0,0,0,.4);animation:pop .35s}
+.mind .card2{position:absolute;left:16px;bottom:16px;width:min(92vw,360px);border-radius:4px;padding:16px;color:#141B29;box-shadow:0 20px 40px rgba(0,0,0,.4);animation:pop .3s ease-out}
 .mind .card2 p{font:17px/1.5 var(--hand);margin:6px 0 0;white-space:pre-wrap}
 .mind .card2.red{background:var(--red)}.mind .card2.yellow{background:var(--yellow)}.mind .card2.green{background:var(--green)}
 .mind .lbl{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:13px;color:#fff;background:rgba(15,22,45,.72);border:1px solid rgba(255,255,255,.18);padding:3px 9px;border-radius:99px;pointer-events:none;white-space:nowrap;transition:opacity .4s}
 .mind .story{position:absolute;right:16px;bottom:16px;max-width:min(60vw,420px);font:600 15px/1.45 var(--ui);background:rgba(15,22,45,.75);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 14px}
-.mind .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#A9B6D6;font-weight:700}
+.mind .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#A9B6D6;font-weight:700;pointer-events:none}
+.mind header,.mind .ctl{z-index:3}.mind header{position:absolute}
 </style>
 <div class="mind" id="mind" role="dialog" aria-modal="true" aria-labelledby="mindTitle" hidden>
   <canvas id="mindCanvas" aria-label="3D map of your notes grouped by life area"></canvas>
   <div id="mindLabels"></div>
+  <div class="empty" id="mindEmpty" hidden><div>Your map grows as you write.<br>Drop a few notes in the jar first.</div></div>
   <header><div><h2 id="mindTitle">Mindscape</h2><p>Your notes as a living map: each glowing hub is a life area, each square a note, threads join notes that share ideas.</p></div>
   <div class="ctl"><button id="mindReplay">Rebuild</button><button id="mindStory">Play my year</button><button id="mindClose">Close</button></div></header>
   <div class="story" id="mindStoryLine" hidden aria-live="polite"></div>
   <div id="mindCard"></div>
-  <div class="empty" id="mindEmpty" hidden><div>Your map grows as you write.<br>Drop a few notes in the jar first.</div></div>
 </div>
 
 <script src="model.js"></script>

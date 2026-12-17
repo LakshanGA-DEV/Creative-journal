@@ -20,9 +20,20 @@ export const ease = {
     const u = (t - 0.72) / 0.28; return 1 - Math.sin(u * Math.PI) * 0.09 * (1 - u);
   }
 };
-// smooth bump on [0,1] with zero slope at both ends: no jerks when wind starts or stops
-const bump = x => (x <= 0 || x >= 1 ? 0 : Math.pow(Math.sin(Math.PI * x), 2));
 function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 >>> 0) % 100000) / 100000; }
+function makeNoise(seed) { // smooth 1D value noise in [-1, 1]
+  const r = rng(seed), v = new Float32Array(256); for (let i = 0; i < 256; i++) v[i] = r() * 2 - 1;
+  return x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return v[i & 255] + (v[(i + 1) & 255] - v[i & 255]) * u; };
+}
+function makeNoise2(seed) { // smooth 2D value noise in [0, 1]
+  const r = rng(seed), v = new Float32Array(4096); for (let i = 0; i < 4096; i++) v[i] = r();
+  const at = (x, y) => v[((y & 63) * 64 + (x & 63))];
+  return (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = at(xi, yi), b = at(xi + 1, yi), c = at(xi, yi + 1), d = at(xi + 1, yi + 1); return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy; };
+}
+// a damped spring: things in the room lag behind the wind and settle by themselves, like real objects
+const spring = (f, zeta) => ({ x: 0, v: 0, k: (TAU * f) ** 2, c: 2 * zeta * TAU * f });
+function stepSpring(s, target, dt) { s.v += (s.k * (target - s.x) - s.c * s.v) * dt; s.x += s.v * dt; }
 export function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
 function canvasTex(w, h, draw, opts = {}) {
@@ -145,29 +156,37 @@ export function createRoom(canvas, opts = {}) {
     const rug = new THREE.Mesh(new THREE.CircleGeometry(1.35, 64), new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1, transparent: true }));
     rug.rotation.x = -Math.PI / 2; rug.position.set(0.05, 0.004, 1.15); rug.receiveShadow = true; room.add(rug);
   }
-  /* ---------- sky + cartoon clouds behind the window */
+  /* ---------- sky and soft, natural clouds behind the window */
   const clouds = [];
   {
     const sky = new THREE.Mesh(new THREE.PlaneGeometry(22, 12), new THREE.ShaderMaterial({
-      uniforms: { top: { value: new THREE.Color('#3F95EE') }, mid: { value: new THREE.Color('#79B9F5') }, low: { value: new THREE.Color('#CFEAFF') } },
+      uniforms: { top: { value: new THREE.Color('#2C78D2') }, mid: { value: new THREE.Color('#5FA3E6') }, low: { value: new THREE.Color('#D3E9F8') } },
       vertexShader: 'varying float vy; void main(){ vy = (position.y + 6.0) / 12.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying float vy; void main(){ vec3 c = mix(low, mid, smoothstep(0.30, 0.52, vy)); c = mix(c, top, smoothstep(0.52, 0.85, vy)); gl_FragColor = vec4(c,1.0);\n#include <colorspace_fragment>\n}',
+      fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying float vy; void main(){ vec3 c = mix(low, mid, smoothstep(0.28, 0.55, vy)); c = mix(c, top, smoothstep(0.55, 0.9, vy)); gl_FragColor = vec4(c,1.0);\n#include <colorspace_fragment>\n}',
       depthWrite: false
     }));
     sky.position.set(WIN.x, 2.2, -4.6); room.add(sky);
-    const cloudTex = seed => canvasTex(512, 256, (g, w, h) => {
-      const r = rng(seed), puffs = [];
-      for (let i = 0; i < 7; i++) puffs.push([w * (0.18 + 0.64 * i / 6) + (r() - 0.5) * 30, h * 0.62 - Math.sin(i / 6 * Math.PI) * h * (0.18 + r() * 0.1), 44 + Math.sin(i / 6 * Math.PI) * 46 + r() * 16]);
-      g.fillStyle = '#C9DDF0'; for (const [x, y, rad] of puffs) { g.beginPath(); g.arc(x, y + 10, rad, 0, TAU); g.fill(); }
-      g.fillStyle = '#FFFFFF'; for (const [x, y, rad] of puffs) { g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill(); }
-      g.fillRect(w * 0.16, h * 0.62, w * 0.68, h * 0.12);
-      g.fillStyle = '#C9DDF0'; g.fillRect(w * 0.16, h * 0.70, w * 0.68, h * 0.06);
+    // cumulus made from fractal noise: soft edges, a brighter sunlit top and a cooler, denser base
+    const cloudTex = seed => canvasTex(320, 160, (g, w, h) => {
+      const n = makeNoise2(seed), img = g.createImageData(w, h), d = img.data, r = rng(seed);
+      const lumps = Array.from({ length: 5 }, (_, i) => [0.22 + i * 0.14 + (r() - 0.5) * 0.06, 0.55 - Math.sin((i + 0.5) / 5 * Math.PI) * (0.16 + r() * 0.1), 0.15 + r() * 0.08]);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const u = x / w, v = y / h;
+        let shape = 0; for (const [cx, cy, rad] of lumps) shape = Math.max(shape, 1 - Math.hypot((u - cx) * 1.25, (v - cy) * 2.1) / rad);
+        shape = Math.min(shape, (0.78 - v) * 6); // flat base
+        let f = 0, a = 1, fr = 4; for (let o = 0; o < 5; o++) { f += a * n(u * fr, v * fr * 0.6); a *= 0.5; fr *= 2; }
+        const border = Math.min(1, u / 0.12, (1 - u) / 0.12, v / 0.15, (1 - v) / 0.15);
+        const dens = Math.max(0, Math.min(1, (shape + (f - 0.45) * 0.55) * 2.2)) * Math.max(0, border) * (shape > -0.25 ? 1 : 0);
+        const lit = 1 - Math.max(0, v - 0.35) * 0.55; // the underside is shaded
+        const i = (y * w + x) * 4; d[i] = 244 * lit + 11; d[i + 1] = 247 * lit + 8; d[i + 2] = 252 * lit + 3; d[i + 3] = 255 * Math.pow(dens, 1.3);
+      }
+      g.putImageData(img, 0, 0);
     });
-    const layers = [{ z: -3.4, s: 0.85, v: 0.055, n: 3 }, { z: -3.9, s: 1.15, v: 0.035, n: 3 }, { z: -4.4, s: 1.5, v: 0.02, n: 3 }];
+    const layers = [{ z: -3.4, s: 1.0, v: 0.03, n: 2 }, { z: -3.9, s: 1.35, v: 0.02, n: 3 }, { z: -4.4, s: 1.8, v: 0.012, n: 2 }];
     let k = 0;
     for (const L of layers) for (let i = 0; i < L.n; i++) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6 * L.s, 0.8 * L.s), new THREE.MeshBasicMaterial({ map: cloudTex(40 + k++), transparent: true, depthWrite: false, toneMapped: false }));
-      m.position.set(-8 + i * 4 + L.s, 2.1 + ((i * 37 + k * 13) % 9) / 9 * 1.4, L.z); m.userData = { v: L.v, min: -8.5, max: 3.5 };
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6 * L.s, 0.8 * L.s), new THREE.MeshBasicMaterial({ map: cloudTex(40 + k++), transparent: true, depthWrite: false, toneMapped: false, opacity: 0.96 }));
+      m.position.set(-8 + i * 4.3 + L.s * 1.5, 2.05 + ((i * 37 + k * 13) % 9) / 9 * 1.5, L.z); m.userData = { v: L.v, min: -9, max: 3.8 };
       room.add(m); clouds.push(m);
     }
   }
@@ -248,7 +267,7 @@ export function createRoom(canvas, opts = {}) {
   const rim = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.006, 10, 48), glassMat); rim.rotation.x = Math.PI / 2; rim.position.y = 0.417; jarBody.add(rim);
   const jarShadow = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.38, 24), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); // soft shadow caster only
   jarShadow.position.y = 0.19; jarShadow.castShadow = true; jarBody.add(jarShadow);
-  const lid = new THREE.Group(); lid.position.y = 0.415; jarBody.add(lid);
+  const lid = new THREE.Group(); lid.position.y = 0.415; jar.add(lid); // not part of the glass: it stays put when the jar tips
   const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.124, 0.112, 0.062, 40), new THREE.MeshStandardMaterial({ map: corkTex, roughness: 0.95 })); cork.position.y = 0.022; cork.castShadow = true; lid.add(cork);
   const twineMat = new THREE.MeshStandardMaterial({ color: '#9C7A4E', roughness: 1 });
   const twine = new THREE.Mesh(new THREE.TorusGeometry(0.119, 0.0045, 8, 48), twineMat); twine.rotation.x = Math.PI / 2; twine.position.y = 0.386; jarBody.add(twine);
@@ -272,7 +291,7 @@ export function createRoom(canvas, opts = {}) {
   /* ---------- note pellets in the jar */
   const pelletGeo = new RoundedBoxGeometry(0.08, 0.016, 0.06, 2, 0.005);
   const pelletMat = Object.fromEntries(Object.entries(PAPER).map(([k, c]) => [k, new THREE.MeshStandardMaterial({ color: c, roughness: 0.82 })]));
-  const pellets = new THREE.Group(); pellets.position.copy(jar.position); pellets.scale.setScalar(JAR.s); room.add(pellets);
+  const pellets = new THREE.Group(); jarBody.add(pellets); // the notes ride inside the glass
   const pelletById = new Map();
   let layout = new Map(), pelletScale = 1;
   function computeLayout(notes) {
@@ -305,10 +324,11 @@ export function createRoom(canvas, opts = {}) {
   function setNotes(notes, opts2 = {}) {
     layout = computeLayout(notes);
     const keep = new Set(notes.map(n => n.id));
-    for (const [id, m] of pelletById) if (!keep.has(id)) { pellets.remove(m); pelletById.delete(id); }
+    for (const [id, m] of pelletById) if (!keep.has(id)) { m.removeFromParent(); pelletById.delete(id); }
     for (const note of notes) {
       if (opts2.skip && opts2.skip === note.id) continue;
       const m = pelletById.get(note.id) || makePellet(note);
+      if (m.parent !== pellets) pellets.attach(m);
       m.material = pelletMat[note.color] || pelletMat.yellow;
       const L = layout.get(note.id); m.position.copy(L.pos); m.rotation.copy(L.rot); m.scale.setScalar(L.s); m.visible = true;
     }
@@ -353,29 +373,32 @@ export function createRoom(canvas, opts = {}) {
     const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.02, 16), new THREE.MeshStandardMaterial({ color: '#D9534F' })); pin.rotation.x = Math.PI / 2; pin.position.z = 0.016; clock.add(pin);
   }
 
-  /* ---------- cartoon wind streaks */
-  const windMat = () => new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false,
-    uniforms: { head: { value: -1 }, len: { value: 0.32 }, col: { value: new THREE.Color('#7DBDE8') }, fade: { value: 1 } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: `uniform float head; uniform float len; uniform vec3 col; uniform float fade; varying vec2 vUv;
-      void main(){ float u = vUv.x; float tail = head - len; if (u > head || u < tail) discard;
-        float k = (u - tail) / len; float a = smoothstep(0.0, 0.35, k) * (1.0 - smoothstep(0.86, 1.0, k));
-        vec3 c = mix(col, vec3(1.0), smoothstep(0.55, 1.0, k) * 0.55);
-        gl_FragColor = vec4(c, a * 0.9 * fade);
-#include <colorspace_fragment>
-}`
-  });
-  const STREAK_PATHS = [].concat([
-    [[-1.85, 2.15, 0.55], [-1.15, 2.4, 0.8], [-0.45, 2.78, 0.98], [0.25, 2.95, 1.05], [0.75, 3.02, 1.08], [1.0, 2.86, 1.08], [0.86, 2.72, 1.08], [0.72, 2.84, 1.08], [0.92, 2.98, 1.06], [1.45, 2.55, 1.02], [1.85, 1.75, 0.98], [2.15, 1.35, 0.95]],
-    [[-1.9, 1.85, 0.6], [-1.2, 2.0, 0.85], [-0.5, 2.3, 1.05], [0.2, 2.62, 1.15], [0.9, 2.55, 1.15], [1.45, 2.1, 1.1], [1.85, 1.6, 1.05], [2.2, 1.25, 1.0]],
-    [[-1.85, 2.55, 0.5], [-1.0, 2.85, 0.75], [-0.2, 3.15, 0.9], [0.6, 3.2, 0.95], [1.3, 2.9, 0.98], [1.8, 2.2, 0.98], [2.05, 1.55, 0.95]]
-  ]).map(path => path.map(([x, y, z]) => [x < 0 ? x * 0.86 + 0.1 : x * 0.86, y - 0.42, z + 0.15]));
-  const streaks = STREAK_PATHS.map(pts => {
-    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'centripetal');
-    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 220, 0.0085, 6, false), windMat()); m.renderOrder = 10; m.visible = false; room.add(m); return m;
-  });
-
+  /* ---------- daylight: a faint beam through the window and dust drifting in it */
+  {
+    const dir = new THREE.Vector3().subVectors(sun.target.position, sun.position).normalize();
+    const x0 = WIN.x - WIN.w / 2 + 0.05, x1 = WIN.x + WIN.w / 2 - 0.05, y0 = WIN.y - WIN.h / 2 + 0.05, y1 = WIN.y + WIN.h / 2 - 0.05, z = -0.1;
+    const toFloor = p => p.clone().addScaledVector(dir, p.y / -dir.y);
+    const A = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => new THREE.Vector3(x, y, z));
+    const B = A.map(toFloor);
+    const pos = [], uv = [];
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; pos.push(...A[i].toArray(), ...A[j].toArray(), ...B[j].toArray(), ...A[i].toArray(), ...B[j].toArray(), ...B[i].toArray()); uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    const beam = new THREE.Mesh(g, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: 'varying vec2 vUv; void main(){ float edge = pow(sin(3.14159 * vUv.x), 1.5); float fade = pow(1.0 - vUv.y, 2.2) * smoothstep(0.0, 0.08, vUv.y); gl_FragColor = vec4(vec3(1.0, 0.95, 0.84) * 0.016 * edge * fade, 1.0);\n#include <colorspace_fragment>\n}'
+    }));
+    beam.renderOrder = 8; room.add(beam);
+  }
+  const dust = (() => {
+    const N = lowPower ? 70 : 150, r = rng(123), p = new Float32Array(N * 3), seed = new Float32Array(N);
+    const box = { x0: -2.9, x1: -0.2, y0: 0.15, y1: 2.9, z0: 0.15, z1: 2.4 };
+    for (let i = 0; i < N; i++) { p[i * 3] = lerp(box.x0, box.x1, r()); p[i * 3 + 1] = lerp(box.y0, box.y1, r()); p[i * 3 + 2] = lerp(box.z0, box.z1, r()); seed[i] = r() * 100; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    const tex = canvasTex(32, 32, (c, w) => { const grd = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); grd.addColorStop(0, 'rgba(255,250,235,1)'); grd.addColorStop(1, 'rgba(255,250,235,0)'); c.fillStyle = grd; c.fillRect(0, 0, w, w); });
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: tex, size: 0.014, sizeAttenuation: true, transparent: true, opacity: 0.55, depthWrite: false, color: '#FFF7E6' }));
+    room.add(pts); return { p, seed, box, g, N };
+  })();
   /* ---------- camera framing */
   function resize() {
     const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
@@ -406,63 +429,82 @@ export function createRoom(canvas, opts = {}) {
   }
   const wait = s => tween(s, () => {});
 
-  /* ---------- wind */
-  function gust(at = state.t) { state.gusts.push(at); state.gusts = state.gusts.filter(g => state.t - g < 8); }
-  function windAt(delay, length) { let w = 0; for (const g of state.gusts) w = Math.max(w, bump((state.t - g - delay) / length)); return w; }
+  /* ---------- wind: a steady breeze that wanders, with gusts now and then. It reaches things further from the window later. */
+  const nBreeze = makeNoise(11), nTurb = makeNoise(29), nTurb2 = makeNoise(53);
+  const WIND_FROM = WIN.x + WIN.w / 2, WIND_SPEED = 2.2;
+  const gustShape = x => (x <= 0 ? 0 : 1.9 * (1 - Math.exp(-x / 0.7)) * Math.exp(-x / 2.4)); // quick rise, slow fade, peak about 1
+  function gust(at = state.t) { state.gusts.push(at); state.gusts = state.gusts.filter(g => state.t - g < 14); }
+  function windAt(x) {
+    const t = state.t - Math.max(0, x - WIND_FROM) / WIND_SPEED;
+    let g = 0; for (const t0 of state.gusts) g = Math.max(g, gustShape(t - t0));
+    return (state.reduced ? 0.08 : 0.16 + 0.1 * nBreeze(t * 0.21)) + (state.reduced ? 0.2 : 1) * g;
+  }
+  const turb = (t, ph = 0) => nTurb(t * 2.3 + ph) * 0.65 + nTurb2(t * 5.7 + ph) * 0.35;
 
   /* ---------- per-frame updates */
-  const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), ax = new THREE.Vector3();
+  const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), ax = new THREE.Vector3(1, 0, 0);
+  curtains.forEach((c, i) => { c.userData.billow = spring(0.55, 0.3); c.userData.sway = spring(0.42, 0.22); c.userData.ph = i * 2.1; });
+  quoteNotes.forEach(q => { q.userData.sp = spring(2.1 + q.userData.phase * 0.1, 0.18); });
+  const tagSpring = spring(0.9, 0.08);
+  let lastSec = -1, tick = 0;
   function update(dt) {
     state.t += dt;
     const T = state.t;
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; const p = clamp((T - tw.t0) / tw.dur, 0, 1); tw.fn(tw.e(p), p); if (p >= 1) { tweens.splice(i, 1); tw.res(); } }
-    if (!state.reduced && T > state.nextGust) { gust(); state.nextGust = T + 7 + Math.random() * 5; }
-    // clouds drift and wrap far outside the window view
-    for (const c of clouds) { c.position.x += c.userData.v * dt * (state.reduced ? 0.4 : 1); if (c.position.x > c.userData.max) c.position.x = c.userData.min; }
-    // wind streaks: three strokes per gust, slightly staggered
-    streaks.forEach((s, i) => {
-      let shown = false;
-      for (const g of state.gusts) { const p = (T - g - i * 0.28) / 2.7; if (p > 0 && p < 1) { s.material.uniforms.head.value = ease.inOut(p) * 1.36; shown = true; } }
-      s.visible = shown && !state.reduced;
-    });
-    const wCurtain = windAt(0, 3.0), wNotes = windAt(0.9, 2.6), wPlant = windAt(1.35, 3.2);
-    // curtains billow into the room
+    if (!state.reduced && T > state.nextGust) { gust(); state.nextGust = T + 6 + Math.random() * 8; }
+    for (const c of clouds) { c.position.x += c.userData.v * dt * (state.reduced ? 0.3 : 1); if (c.position.x > c.userData.max) c.position.x = c.userData.min; }
+    const wCurtain = windAt(WIND_FROM), wNotes = windAt(0), wPlant = windAt(TABLE.x), wJar = windAt(JAR.x);
+    // springs are stepped in small slices so they stay stable on slow devices too
+    const n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n;
+    for (let s = 0; s < n; s++) {
+      for (const c of curtains) { stepSpring(c.userData.billow, wCurtain * 0.2, h); stepSpring(c.userData.sway, wCurtain * 0.085 + turb(T, c.userData.ph) * 0.02 * wCurtain, h); }
+      for (const q of quoteNotes) stepSpring(q.userData.sp, 0.014 + wNotes * 0.022 * (0.85 + 0.3 * turb(T, q.userData.phase)), h);
+      stepSpring(tagSpring, turb(T, 7) * wJar * 0.12, h);
+      plant.step(T, wPlant, h);
+    }
+    // curtains: the hem moves most, a soft ripple runs up the cloth while the breeze lasts
     for (const c of curtains) {
-      const pos = c.geometry.attributes.position, b = c.userData.base, H2 = c.userData.h / 2;
+      const pos = c.geometry.attributes.position, b = c.userData.base, H2 = c.userData.h / 2, bi = c.userData.billow.x, sw = c.userData.sway.x;
       for (let i = 0; i < pos.count; i++) {
         const x = b[i * 3], y = b[i * 3 + 1]; const v = clamp((H2 - y) / c.userData.h, 0, 1), u = x / 0.5 + 0.5;
         const pleat = 0.028 * Math.sin(u * Math.PI * 6);
-        const billow = wCurtain * 0.2 * Math.pow(v, 1.4) * (0.75 + 0.25 * Math.sin(T * 3.1 + u * 2.4 + v * 3.2));
-        const idle = 0.006 * Math.sin(T * 0.9 + v * 2 + u);
-        pos.setXYZ(i, x + wCurtain * 0.13 * Math.pow(v, 1.3) * (0.8 + 0.2 * Math.sin(T * 2.6 + v * 2.5)), y, b[i * 3 + 2] + pleat + billow + idle);
+        const ripple = 0.014 * wCurtain * v * Math.sin(5.5 * v - 2.6 * T + u * 1.7 + c.userData.ph);
+        pos.setXYZ(i, x + sw * Math.pow(v, 1.3), y, b[i * 3 + 2] + pleat + bi * Math.pow(v, 1.4) * (0.85 + 0.15 * Math.sin(u * 3 + T * 0.7)) + ripple);
       }
       pos.needsUpdate = true; c.geometry.computeVertexNormals();
     }
-    // quote notes: the curled corner lifts a little when the wind passes
     for (const q of quoteNotes) {
-      const pos = q.geometry.attributes.position, b = q.userData.base;
-      const lift = 0.018 + wNotes * 0.045 * (0.7 + 0.3 * Math.sin(T * 7 + q.userData.phase));
+      const pos = q.geometry.attributes.position, b = q.userData.base, lift = q.userData.sp.x;
       for (let i = 0; i < pos.count; i++) { const x = b[i * 3], y = b[i * 3 + 1]; const k = clamp((-0.03 - y) / 0.16, 0, 1); pos.setZ(i, k * k * lift * (1 + x * 1.2)); }
       pos.needsUpdate = true; q.geometry.computeVertexNormals();
     }
-    plant.update(T, wPlant, dt);
-    tag.rotation.z = Math.sin(T * 1.3) * 0.04 + wPlant * 0.12 * Math.sin(T * 5);
-    const d = new Date(), sec = d.getSeconds() + d.getMilliseconds() / 1000, min = d.getMinutes() + sec / 60, hr = (d.getHours() % 12) + min / 60;
-    clock.userData.s.rotation.z = -sec / 60 * TAU; clock.userData.m.rotation.z = -min / 60 * TAU; clock.userData.h.rotation.z = -hr / 12 * TAU;
+    plant.pose();
+    tag.rotation.z = tagSpring.x;
+    // dust drifts slowly, rises a little in the warm light, and is carried by the breeze
+    { const p = dust.p, B = dust.box, wD = windAt(-1.5);
+      for (let i = 0; i < dust.N; i++) { const s = dust.seed[i];
+        p[i * 3] += (0.012 * nTurb(T * 0.15 + s) + wD * 0.05) * dt; p[i * 3 + 1] += (0.01 * nTurb2(T * 0.13 + s) + 0.004) * dt; p[i * 3 + 2] += 0.01 * nTurb(T * 0.11 + s + 50) * dt;
+        if (p[i * 3] > B.x1) p[i * 3] = B.x0; if (p[i * 3 + 1] > B.y1) p[i * 3 + 1] = B.y0; if (p[i * 3 + 1] < B.y0) p[i * 3 + 1] = B.y1; if (p[i * 3 + 2] > B.z1 || p[i * 3 + 2] < B.z0) p[i * 3 + 2] = lerp(B.z0, B.z1, (s % 1)); }
+      dust.g.attributes.position.needsUpdate = true; }
+    // the clock's second hand steps once a second, like a real quartz clock
+    const d = new Date(), sec = d.getSeconds(), min = d.getMinutes() + sec / 60, hr = (d.getHours() % 12) + min / 60;
+    if (sec !== lastSec) { lastSec = sec; tick = 0; } tick = Math.min(1, tick + dt / 0.12);
+    const sAng = (sec - 1 + ease.out(tick)) / 60 * TAU;
+    clock.userData.s.rotation.z = -sAng; clock.userData.m.rotation.z = -min / 60 * TAU; clock.userData.h.rotation.z = -hr / 12 * TAU;
     placeCamera(dt);
   }
 
-  /* ---------- plant (stems, leaves and daisies that sway with the wind) */
+  /* ---------- plant: each stem is a damped spring, so it lags behind a gust and settles slowly */
   function buildPlant() {
     const group = new THREE.Group();
-    const potMat = new THREE.MeshStandardMaterial({ color: '#C8724B', roughness: 0.78 });
+    const potMat = new THREE.MeshStandardMaterial({ color: '#B9694A', roughness: 0.82 });
     const pot = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.075, 0], [0.082, 0.01], [0.104, 0.17], [0.118, 0.172], [0.12, 0.21], [0.108, 0.212], [0.1, 0.2]].map(([r, y]) => new THREE.Vector2(r, y)), 48), potMat);
     pot.castShadow = pot.receiveShadow = true; group.add(pot);
-    const soil = new THREE.Mesh(new THREE.CircleGeometry(0.1, 32), new THREE.MeshStandardMaterial({ color: '#4A3526', roughness: 1 })); soil.rotation.x = -Math.PI / 2; soil.position.y = 0.19; group.add(soil);
+    const soil = new THREE.Mesh(new THREE.CircleGeometry(0.1, 32), new THREE.MeshStandardMaterial({ color: '#3F2E22', roughness: 1 })); soil.rotation.x = -Math.PI / 2; soil.position.y = 0.19; group.add(soil);
     const leafShape = (L, W) => { const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(W, L * 0.22, W * 0.85, L * 0.72, 0, L); s.bezierCurveTo(-W * 0.85, L * 0.72, -W, L * 0.22, 0, 0); return s; };
     const leafGeo = (L, W) => { const g = new THREE.ShapeGeometry(leafShape(L, W), 10); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, -0.22 * L * Math.pow(y / L, 2) + 0.35 * Math.abs(x)); } g.computeVertexNormals(); return g; };
-    const greens = ['#3E9B4F', '#4FAE5B', '#2F8543', '#5DBB63'].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, side: THREE.DoubleSide }));
-    const stemMat = new THREE.MeshStandardMaterial({ color: '#3C8A45', roughness: 0.6 });
+    const greens = ['#3D8A4A', '#4C9A55', '#2F7640', '#5AA862'].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, side: THREE.DoubleSide }));
+    const stemMat = new THREE.MeshStandardMaterial({ color: '#3A7D43', roughness: 0.65 });
     const stems = []; const r = rng(77);
     const addStem = (az, lean, segs, segLen, tip) => {
       const root = new THREE.Group(); root.position.set(Math.cos(az) * 0.03, 0.19, Math.sin(az) * 0.03); root.rotation.y = -az; group.add(root);
@@ -473,35 +515,42 @@ export function createRoom(canvas, opts = {}) {
         chain.push(s); parent = s;
       }
       const end = new THREE.Group(); end.position.y = segLen; parent.add(end);
-      if (tip === 'leaf') { const L = 0.12 + r() * 0.07; const leaf = new THREE.Mesh(leafGeo(L, L * 0.46), greens[Math.floor(r() * 4)]); leaf.rotation.x = 0.2; leaf.rotation.y = (r() - 0.5) * 0.8; leaf.castShadow = true; end.add(leaf); end.userData.leaf = leaf; }
+      let heavy = 1;
+      if (tip === 'leaf') { const L = 0.12 + r() * 0.07; const leaf = new THREE.Mesh(leafGeo(L, L * 0.46), greens[Math.floor(r() * 4)]); leaf.rotation.x = 0.2; leaf.rotation.y = (r() - 0.5) * 0.8; leaf.castShadow = true; end.add(leaf); end.userData.leaf = leaf; end.userData.ry = leaf.rotation.y; }
       else {
-        const head = new THREE.Group(); end.add(head);
-        const petalMat = new THREE.MeshStandardMaterial({ color: tip === 'pink' ? '#FF9EBB' : '#FFFFFF', roughness: 0.6, side: THREE.DoubleSide });
+        heavy = 1.35; const head = new THREE.Group(); end.add(head);
+        const petalMat = new THREE.MeshStandardMaterial({ color: tip === 'pink' ? '#F2A0B6' : '#FBFAF6', roughness: 0.6, side: THREE.DoubleSide });
         for (let p = 0; p < 12; p++) { const pm = new THREE.Mesh(new THREE.CircleGeometry(0.012, 10), petalMat); pm.scale.set(0.8, 2.4, 1); pm.position.set(Math.cos(p / 12 * TAU) * 0.026, 0, Math.sin(p / 12 * TAU) * 0.026); pm.rotation.set(-Math.PI / 2 + 0.25, 0, -p / 12 * TAU + Math.PI / 2); pm.castShadow = true; head.add(pm); }
-        const ctr = new THREE.Mesh(new THREE.SphereGeometry(0.013, 16, 10), new THREE.MeshStandardMaterial({ color: '#F4B400', roughness: 0.7 })); ctr.scale.y = 0.6; head.add(ctr);
+        const ctr = new THREE.Mesh(new THREE.SphereGeometry(0.013, 16, 10), new THREE.MeshStandardMaterial({ color: '#E0A82E', roughness: 0.7 })); ctr.scale.y = 0.6; head.add(ctr);
         head.rotation.x = 0.35; end.userData.flower = head;
         const side = new THREE.Mesh(leafGeo(0.07, 0.03), greens[1]); side.position.y = -segLen * 1.2; side.rotation.set(0.9, 0, 0); parent.add(side);
       }
-      // wind bends every stem toward +x (away from the window), whatever direction the stem leans
+      // wind bends every stem away from the window (+x), whatever direction the stem leans
       const axis = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), az);
-      stems.push({ chain, lean, axis, phase: r() * TAU, end, stiff: 0.7 + r() * 0.6 });
+      const f = (0.75 + r() * 0.55) / Math.sqrt(heavy);
+      stems.push({ chain, lean, axis, phase: r() * 40, end, gain: (0.2 + r() * 0.12) / heavy, bend: spring(f, 0.2), flutter: spring(2.6 + r() * 1.8, 0.12), nod: spring(f * 1.4, 0.15) });
     };
     for (let i = 0; i < 14; i++) addStem(i / 14 * TAU + r() * 0.3, 0.3 + r() * 0.5, 3, 0.06 + r() * 0.04, 'leaf');
     addStem(0.4, 0.12, 4, 0.09, 'daisy'); addStem(2.6, 0.18, 4, 0.085, 'pink'); addStem(4.4, 0.1, 4, 0.095, 'daisy'); addStem(5.6, 0.2, 4, 0.08, 'pink');
-    function update(T, w, dt) {
-      for (const s of stems) {
+    const W3 = [0.5, 0.3, 0.2], W4 = [0.4, 0.3, 0.2, 0.1];
+    return {
+      group,
+      step(T, w, h) { for (const s of stems) {
+        stepSpring(s.bend, w * s.gain * (1 + 0.25 * turb(T, s.phase)), h);
+        stepSpring(s.flutter, turb(T * 1.6, s.phase + 9) * w * 0.3, h);
+        stepSpring(s.nod, turb(T, s.phase + 21) * w * 0.12, h);
+      } },
+      pose() { for (const s of stems) {
+        const wts = s.chain.length === 3 ? W3 : W4;
         s.chain.forEach((seg, k) => {
-          const idle = 0.035 * Math.sin(T * 1.05 + s.phase + k * 0.5);
-          const windBend = w * (0.16 + 0.07 * Math.sin(T * 2.3 + s.phase + k * 0.7)) * (0.55 + 0.3 * k) / s.stiff;
-          q1.setFromAxisAngle(ax.set(1, 0, 0), (k === 0 ? s.lean : s.lean * 0.35) + idle * 0.5);
-          q2.setFromAxisAngle(s.axis, windBend + idle * 0.4);
+          q1.setFromAxisAngle(ax, k === 0 ? s.lean : s.lean * 0.35);
+          q2.setFromAxisAngle(s.axis, s.bend.x * wts[k] * 2.2);
           seg.quaternion.copy(q2).multiply(q1);
         });
-        if (s.end.userData.leaf) s.end.userData.leaf.rotation.y = 0.06 * Math.sin(T * 1.6 + s.phase) + w * 0.32 * Math.sin(T * 8.5 + s.phase);
-        if (s.end.userData.flower) s.end.userData.flower.rotation.z = 0.05 * Math.sin(T * 1.3 + s.phase) + w * 0.25 * Math.sin(T * 6 + s.phase);
-      }
-    }
-    return { group, update };
+        if (s.end.userData.leaf) { s.end.userData.leaf.rotation.y = s.end.userData.ry + s.flutter.x; s.end.userData.leaf.rotation.x = 0.2 + s.nod.x; }
+        if (s.end.userData.flower) s.end.userData.flower.rotation.z = s.nod.x + s.flutter.x * 0.3;
+      } }
+    };
   }
 
   /* ---------- picking */
@@ -519,62 +568,89 @@ export function createRoom(canvas, opts = {}) {
   function toScreen(p) { v3.copy(p).project(camera); const r = canvas.getBoundingClientRect(); return { x: r.left + (v3.x + 1) / 2 * r.width, y: r.top + (1 - v3.y) / 2 * r.height }; }
   function jarMouth() { const y = JAR.y + 0.5 * JAR.s; const p = toScreen(new THREE.Vector3(JAR.x, y, JAR.z)); const p2 = toScreen(new THREE.Vector3(JAR.x + 0.08 * pelletScale * JAR.s, y, JAR.z)); return { x: p.x, y: p.y, size: Math.max(10, Math.abs(p2.x - p.x)) }; }
 
-  /* ---------- big moments */
-  const LID_OPEN = new THREE.Vector3(-0.15, 0.54, 0.05);
-  async function openLid() {
-    await tween(0.55, k => { lid.position.set(LID_OPEN.x * k, lerp(0.415, LID_OPEN.y, k), LID_OPEN.z * k); lid.rotation.z = 0.6 * k; }, ease.back);
+  /* ---------- big moments: real-world motion (no bounces): lift, set down, fall with gravity, settle */
+  // the cork is lifted straight up, carried aside and laid on the desk next to the jar
+  const LID_REST = new THREE.Vector3(0.33, 0.009, 0.17), LID_HOME = new THREE.Vector3(0, 0.415, 0);
+  let lidOut = false;
+  function lidPath(k) { // 0 = on the jar, 1 = resting on the desk
+    const up = 0.07, a = clamp(k / 0.3, 0, 1), b = clamp((k - 0.3) / 0.45, 0, 1), c = clamp((k - 0.75) / 0.25, 0, 1);
+    const x = lerp(0, LID_REST.x, ease.inOut(b)), z = lerp(0, LID_REST.z, ease.inOut(b));
+    const y = k < 0.3 ? lerp(LID_HOME.y, LID_HOME.y + up, ease.inOut(a)) : k < 0.75 ? LID_HOME.y + up + 0.02 * Math.sin(b * Math.PI) : lerp(LID_HOME.y + up, LID_REST.y, ease.inOut(c));
+    lid.position.set(x, y, z); lid.rotation.set(0, 0, 0.08 * Math.sin(Math.min(1, k * 1.4) * Math.PI));
   }
-  async function closeLid() {
-    await tween(0.5, k => { const j = 1 - k; lid.position.set(LID_OPEN.x * j, lerp(0.415, LID_OPEN.y, j), LID_OPEN.z * j); lid.rotation.z = 0.6 * j; }, ease.inOut);
-    lid.position.set(0, 0.415, 0); lid.rotation.set(0, 0, 0);
+  async function openLid() { if (lidOut) return; lidOut = true; await tween(0.95, k => lidPath(k), t => t); }
+  async function closeLid() { if (!lidOut) return; await tween(0.85, k => lidPath(1 - k), t => t); lid.position.copy(LID_HOME); lid.rotation.set(0, 0, 0); lidOut = false; }
+  // free fall from the mouth onto the pile, then a short, damped settle
+  function fall(m, from, L, dur = 0.42) {
+    const r0 = m.rotation.clone(), wob = (hashStr(m.userData.id || 'x') % 100) / 100 - 0.5;
+    return tween(dur + 0.3, (k, p) => {
+      const tf = Math.min(1, p * (dur + 0.3) / dur), ts = Math.max(0, (p * (dur + 0.3) - dur) / 0.3);
+      m.position.lerpVectors(from, L.pos, tf * tf); // gravity: distance grows with time squared
+      const settle = ts > 0 ? Math.exp(-6 * ts) * Math.cos(ts * 14) * 0.12 * wob : 0;
+      m.rotation.set(lerp(r0.x, L.rot.x, ease.out(tf)) + settle, lerp(r0.y, L.rot.y, ease.out(tf)), lerp(r0.z, L.rot.z, ease.out(tf)) + settle * 0.6);
+    }, t => t).then(() => { m.position.copy(L.pos); m.rotation.copy(L.rot); });
   }
-  // a new note arrives at the mouth (already shrunk by the DOM animation) and settles on the pile
   async function dropIn(note, notes) {
     setNotes(notes, { skip: note.id });
     const m = pelletById.get(note.id) || makePellet(note); m.material = pelletMat[note.color] || pelletMat.yellow;
-    const L = layout.get(note.id); const start = new THREE.Vector3(0, 0.52, 0), spin = new THREE.Euler(0.9, L.rot.y - 1.6, 0.6);
-    m.scale.setScalar(L.s); m.visible = true;
-    await tween(0.75, k => { m.position.lerpVectors(start, L.pos, ease.bounce(k)); m.rotation.set(lerp(spin.x, L.rot.x, k), lerp(spin.y, L.rot.y, ease.out(k)), lerp(spin.z, L.rot.z, k)); }, t => t);
-    m.position.copy(L.pos); m.rotation.copy(L.rot);
+    const L = layout.get(note.id); m.scale.setScalar(L.s); m.visible = true;
+    m.position.set(0, 0.47, 0); m.rotation.set(0.5, L.rot.y - 0.6, 0.25);
+    await fall(m, m.position.clone(), L, 0.42 + (0.47 - L.pos.y) * 0.25);
   }
-  // monthly review: the month's notes float up out of the jar (and back again)
+  // monthly review: the month's notes are taken out of the jar, one after another
   async function liftOut(ids) {
     const ms = ids.map(id => pelletById.get(id)).filter(Boolean);
-    await Promise.all(ms.map((m, i) => wait(i * 0.05).then(() => {
-      const from = m.position.clone(), mid = new THREE.Vector3(0, 0.45, 0), to = new THREE.Vector3((i % 5 - 2) * 0.05, 0.75 + (i % 3) * 0.04, 0.08); const s0 = m.scale.x, rx0 = m.rotation.x;
-      return tween(0.7, k => { const a = from.clone().lerp(mid, k), b = mid.clone().lerp(to, k); m.position.copy(a.lerp(b, k)); m.scale.setScalar(s0 * (1 - k * 0.9)); m.rotation.x = rx0 + k * 1.4; }, ease.inOut).then(() => { m.visible = false; });
+    await Promise.all(ms.map((m, i) => wait(i * 0.09).then(() => {
+      const from = m.position.clone(), s0 = m.scale.x, r0 = m.rotation.clone();
+      return tween(0.8, k => {
+        const up = ease.inOut(k); m.position.set(lerp(from.x, 0, Math.min(1, up * 1.6)), lerp(from.y, 0.85, up), lerp(from.z, 0.12, up));
+        m.rotation.set(lerp(r0.x, 0, up), r0.y, lerp(r0.z, 0, up)); m.scale.setScalar(s0 * (1 - 0.85 * ease.in(k)));
+      }, t => t).then(() => { m.visible = false; m.scale.setScalar(s0); });
     })));
   }
   async function putBack(ids, notes) {
     for (const id of ids) { const m = pelletById.get(id); if (m) m.visible = false; }
     layout = computeLayout(notes);
-    await Promise.all(ids.map((id, i) => wait(i * 0.04).then(() => {
-      const m = pelletById.get(id); if (!m) return; const L = layout.get(id); if (!L) return; m.visible = true;
-      const from = new THREE.Vector3(0, 0.62, 0);
-      return tween(0.6, k => { m.position.lerpVectors(from, L.pos, ease.bounce(k)); m.scale.setScalar(L.s * (0.2 + 0.8 * Math.min(1, k * 2))); }, t => t).then(() => { m.position.copy(L.pos); m.rotation.copy(L.rot); m.scale.setScalar(L.s); });
+    for (const [id, L] of layout) { const m = pelletById.get(id); if (m && !ids.includes(id)) { m.position.copy(L.pos); m.rotation.copy(L.rot); m.scale.setScalar(L.s); } }
+    await Promise.all(ids.map((id, i) => wait(i * 0.07).then(() => {
+      const m = pelletById.get(id), L = layout.get(id); if (!m || !L) return;
+      m.visible = true; m.scale.setScalar(L.s); m.position.set((i % 3 - 1) * 0.02, 0.47, 0); m.rotation.set(0.4, L.rot.y + 0.5, 0.2);
+      return fall(m, m.position.clone(), L, 0.4 + (0.47 - L.pos.y) * 0.25);
     })));
   }
-  // year review: the jar tips over and every note pours out onto the desk
-  const desk = new THREE.Vector3(DESK.x, DESK.top, DESK.z);
+  // year review: the jar tips over its edge, the notes slide out and come to rest on the desk
+  const PIVOT = new THREE.Vector3(-0.162, 0, 0), tmpV = new THREE.Vector3();
+  function tilt(angle) { jarBody.rotation.z = angle; tmpV.copy(PIVOT).applyAxisAngle(new THREE.Vector3(0, 0, 1), angle); jarBody.position.copy(PIVOT).sub(tmpV); }
+  const TIP = 1.5; // the jar ends up almost on its side, mouth just above the desk
   async function pourOut() {
     await openLid();
-    await tween(0.7, k => { jarBody.rotation.z = 1.15 * k; jarBody.position.set(0.12 * k, 0.06 * k, 0); }, ease.inOut);
-    const ms = [...pelletById.values()]; const r = rng(99);
-    await Promise.all(ms.map((m, i) => wait(Math.min(1.6, i * 0.012)).then(() => {
-      const from = m.position.clone(), mouth = new THREE.Vector3(-0.36, 0.12, 0.02);
-      const to = new THREE.Vector3(-0.3 - r() * 0.42, 0.007, (r() - 0.4) * 0.42); to.add(new THREE.Vector3(0, 0, 0)); const rot = r() * TAU;
-      m.userData.home = { pos: from, rot: m.rotation.clone() };
-      return tween(0.8, k => { const a = from.clone().lerp(mouth, Math.min(1, k * 2)); const b = mouth.clone().lerp(to, Math.max(0, k * 2 - 1)); m.position.copy(k < 0.5 ? a : b); m.position.y += Math.sin(k * Math.PI) * 0.08; m.rotation.y = lerp(m.userData.home.rot.y, rot, k); m.rotation.x = lerp(m.userData.home.rot.x, 0, k); m.rotation.z = lerp(m.userData.home.rot.z, 0, k); }, ease.inOut);
+    await tween(1.3, k => tilt(TIP * ease.inOut(k)), t => t);
+    const ms = [...pelletById.values()].filter(m => m.visible).sort((a, b) => b.position.y - a.position.y); // the top of the pile reaches the mouth first
+    const r = rng(99);
+    const mouth = new THREE.Vector3(-0.56, 0.2, 0);
+    await Promise.all(ms.map((m, i) => wait(Math.min(2.2, i * 0.035 + r() * 0.06)).then(() => {
+      jar.attach(m); // leave the glass: from here the note moves in the room, not with the jar
+      const from = m.position.clone(), r0 = m.rotation.clone();
+      const land = new THREE.Vector3(-0.64 - r() * 0.12, 0.0075, r() * 0.28), stop = land.clone().add(new THREE.Vector3(-0.02 - r() * 0.05, 0, (r() - 0.5) * 0.05)), yaw = r() * TAU;
+      m.userData.home = true;
+      return tween(1.0, (k, p) => {
+        if (p < 0.45) { const u = p / 0.45; m.position.lerpVectors(from, mouth.clone().add(new THREE.Vector3(0, 0, from.z * 0.6)), ease.in(u)); } // slides along the glass
+        else if (p < 0.72) { const u = (p - 0.45) / 0.27; const a = mouth.clone().add(new THREE.Vector3(0, 0, from.z * 0.6)); m.position.set(lerp(a.x, land.x, u), lerp(a.y, land.y, u * u), lerp(a.z, land.z, u)); } // drops
+        else { const u = (p - 0.72) / 0.28; m.position.lerpVectors(land, stop, ease.out(u)); } // slides a little and stops
+        const q = Math.min(1, p * 1.3); m.rotation.set(lerp(r0.x, 0, q), lerp(r0.y, yaw, ease.out(p)), lerp(r0.z, 0, q));
+      }, t => t);
     })));
-    await tween(0.6, k => { const j = 1 - k; jarBody.rotation.z = 1.15 * j; jarBody.position.set(0.12 * j, 0.06 * j, 0); }, ease.inOut);
+    await tween(1.0, k => tilt(TIP * (1 - ease.inOut(k))), t => t);
   }
   async function pourBack(notes) {
     const ms = [...pelletById.values()];
     layout = computeLayout(notes);
-    await Promise.all(ms.map((m, i) => wait(Math.min(1.2, i * 0.01)).then(() => {
-      const from = m.position.clone(), L = layout.get(m.userData.id); if (!L) return;
-      const top = new THREE.Vector3(0, 0.6, 0);
-      return tween(0.75, k => { const a = from.clone().lerp(top, Math.min(1, k * 1.6)); m.position.copy(k < 0.62 ? a : top.clone().lerp(L.pos, ease.bounce((k - 0.62) / 0.38))); m.position.y += k < 0.62 ? Math.sin(k / 0.62 * Math.PI) * 0.12 : 0; }, ease.inOut).then(() => { m.position.copy(L.pos); m.rotation.copy(L.rot); m.scale.setScalar(L.s); });
+    await Promise.all(ms.map((m, i) => wait(Math.min(1.6, i * 0.03)).then(() => {
+      const L = layout.get(m.userData.id); if (!L) return;
+      if (m.parent !== pellets) pellets.attach(m); // the jar is upright again, so both spaces match
+      const from = m.position.clone(), top = new THREE.Vector3((i % 3 - 1) * 0.02, 0.5, 0), r0 = m.rotation.clone();
+      return tween(0.6, k => { const u = ease.inOut(k); m.position.set(lerp(from.x, top.x, u), lerp(from.y, top.y, u) + Math.sin(k * Math.PI) * 0.05, lerp(from.z, top.z, u)); m.rotation.set(lerp(r0.x, 0.4, u), r0.y, r0.z); }, t => t)
+        .then(() => fall(m, top.clone(), L, 0.4 + (0.5 - L.pos.y) * 0.25)).then(() => { m.scale.setScalar(L.s); m.userData.home = false; });
     })));
     await closeLid();
   }
@@ -605,7 +681,10 @@ export function createRoom(canvas, opts = {}) {
     frameStats() { const a = frames.slice(); const avg = a.reduce((x, y) => x + y, 0) / Math.max(1, a.length); return { avgMs: avg * 1000, worstMs: Math.max(0, ...a) * 1000, n: a.length }; },
     set onFrame(fn) { onFrame = fn; },
     get time() { return state.t; },
+    // for tests: where the clickable things are on screen
+    anchors() { const box = new THREE.Box3(), c = new THREE.Vector3(); const at = o => { box.setFromObject(o); box.getCenter(c); return toScreen(c); };
+      return { pad: at(clickables.find(o => o.userData.action === 'new')), jar: at(glass), quotes: quoteNotes.map(at) }; },
     // for tests: a few moving values, to check the motion stays continuous
-    probe() { const c = curtains[0].geometry.attributes.position; return { curtain: c.getZ(c.count - 1), curtainX: c.getX(c.count - 1), plant: plant.group.children[3] ? plant.group.children[3].children[0].quaternion.toArray() : null, quote: quoteNotes[0].geometry.attributes.position.getZ(quoteNotes[0].geometry.attributes.position.count - 1), cloud: clouds[0].position.x, lidY: lid.position.y, pellets: pelletById.size, visiblePellets: [...pelletById.values()].filter(m => m.visible).length }; }
+    probe() { const c = curtains[0].geometry.attributes.position; return { curtain: c.getZ(c.count - 1), curtainX: c.getX(c.count - 1), plant: plant.group.children[3] ? plant.group.children[3].children[0].quaternion.toArray() : null, quote: quoteNotes[0].geometry.attributes.position.getZ(quoteNotes[0].geometry.attributes.position.count - 1), lidOut, cloud: clouds[0].position.x, lidY: lid.position.y, tilt: jarBody.rotation.z, onDesk: [...pelletById.values()].filter(m => m.parent === jar).length, pellets: pelletById.size, visiblePellets: [...pelletById.values()].filter(m => m.visible).length }; }
   };
 }
