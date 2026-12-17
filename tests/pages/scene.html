@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%}canvas{width:100%;height:100%;display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script></head>
+<body><canvas id="c"></canvas><script type="module">
+import { createRoom } from '../../app/js/scene.js';
+const room = createRoom(document.getElementById('c'), { preserveDrawingBuffer: true });
+room.stop(); window.room = room;
+const notes = Array.from({length: +(new URLSearchParams(location.search).get('n')||40)}, (_, i) => ({ id: 'n' + i, color: ['red','yellow','green'][i % 3] }));
+room.setNotes(notes); room.step(1.0); window.ready = true;
+</script></body></html>

@@ -1,0 +1,18 @@
+{
+  "name": "creative-journal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A 3D memory-jar journal with an on-device AI analyzer",
+  "license": "MIT",
+  "scripts": {
+    "start": "python3 -m http.server 8000 --directory app",
+    "train": "python3 ml/train.py && python3 ml/evaluate.py",
+    "test": "node tests/test_parity.mjs && python3 tests/test_app.py"
+  },
+  "devDependencies": {
+    "three": "0.186.1",
+    "@fontsource/caveat": "^5.2.0",
+    "@fontsource/kalam": "^5.2.0",
+    "@fontsource/nunito": "^5.2.0"
+  }
+}

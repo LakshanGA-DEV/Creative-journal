@@ -1,0 +1,130 @@
+# SEALED test set. Written separately from train.tsv in a different, casual style. Scored once per model version.
+# columns: category	mood	type	text
+study	pos	win	finally cracked the eigenvector question that was bugging me for a week
+study	neg	struggle	maths internal was a disaster, didnt even finish half the paper
+study	neu	goal	gotta revise unit 3 and 4 of OS before monday
+study	pos	win	got 48/50 in the ML internal lets goo
+study	neg	struggle	attention mechanism still makes zero sense to me
+study	neu	reflection	studying with lofi music actually works for me
+study	pos	win	completed the entire probability playlist on youtube with notes
+study	neg	struggle	exams in 5 days and syllabus is not even half done
+study	neu	goal	this sunday full revision of statistics
+study	pos	win	sir said my seminar on CNNs was the best one in class
+study	neg	struggle	i keep mixing up bias and variance in exams
+study	neu	reflection	solving PYQs shows exactly which topics come again and again
+study	pos	win	derived the backprop equations on paper by myself
+study	neg	struggle	lab exam viva was scary, couldnt answer the basic questions
+study	neu	goal	want to finish the stanford cs229 lectures before semester ends
+study	pos	gratitude	thankful my friend shared his notes before the test
+projects	pos	win	deployed creative journal on the web and it works on my phone!!
+projects	neg	struggle	npm install broke everything again, wasted whole night
+projects	neu	goal	next sprint add export button and offline mode
+projects	pos	win	my CNN finally hit 95% val accuracy after augmentation
+projects	neg	struggle	threejs scene lags like crazy on my old phone
+projects	neu	reflection	writing the plan in markdown before coding saved so much time
+projects	pos	win	merged the auth branch with zero conflicts
+projects	neg	struggle	the dataset has so many missing values, cleaning is a nightmare
+projects	neu	goal	gonna dockerize the flask api this weekend
+projects	pos	win	pushed 30 commits this week on the seed bank app
+projects	neg	struggle	segmentation fault in my c code and no clue why
+projects	neu	reflection	small working prototype > perfect plan
+projects	pos	win	the bot replies correctly now, felt like a magician
+projects	neu	goal	want to write tests for every module before the demo
+projects	neg	struggle	the demo crashed in front of the whole class
+projects	pos	win	built a cli tool that renames all my photo files automatically
+career	pos	win	shortlisted for the RIDE competition finals!!
+career	neg	struggle	got the rejection mail from the internship today, it hurts
+career	neu	goal	need to start SOP drafts for MS applications
+career	pos	win	cleared the technical round of the interview
+career	neg	struggle	feeling like my resume is too weak for stanford
+career	neu	reflection	seniors said research experience matters a lot for MS admits
+career	pos	win	professor accepted me as a research intern in his lab
+career	neu	goal	plan to take the GRE in july
+career	neg	struggle	no callbacks from the 10 companies i applied to
+career	pos	win	our team won second prize in the national level pitch competition
+career	neu	goal	gonna email 5 professors about summer research
+career	neu	reflection	a strong github profile speaks louder than certificates
+career	neg	struggle	missed the scholarship deadline by one day, so dumb
+career	pos	win	got my first paid freelance gig building a landing page
+career	neu	goal	want to file the patent with the team before march
+career	pos	gratitude	really thankful to my mentor for the mock interview tips
+health	pos	win	new PR on bench, 70kg for 5 reps
+health	neg	struggle	skipped gym all week, felt so lazy
+health	neu	goal	target 10k steps every day this month
+health	pos	win	slept before 11 every night this week, feeling amazing
+health	neg	struggle	ate pizza and burgers every day of exam week
+health	neu	reflection	when i skip cardio my mood drops too
+health	pos	win	ran 7km without stopping for the first time
+health	neg	struggle	twisted my ankle playing football
+health	neu	goal	gonna start a high protein diet from monday
+health	pos	win	did yoga every morning and back feels way better
+health	neg	struggle	sleeping at 3am again, eyes burning all day
+health	neu	reflection	two eggs and oats in the morning keeps me full till lunch
+health	pos	win	lost 3 kgs this month with diet and running
+health	neg	struggle	had a bad migraine and couldnt get out of bed
+health	neu	goal	want to do 20 pull ups by end of year
+health	pos	gratitude	grateful my fever is gone and i can train again
+hobbies	pos	win	won the college chess tournament 5/5!!
+hobbies	neg	struggle	blundered a winning endgame in the rapid game, so annoying
+hobbies	neu	goal	want to hit 1900 on lichess by april
+hobbies	pos	reflection	ippo vs sendo episode was insane, best anime fight ever
+hobbies	pos	win	my chess student beat his dad for the first time haha
+hobbies	neg	struggle	lost 60 rating points in blitz today
+hobbies	neu	reflection	puzzles every morning are making my calculation sharper
+hobbies	pos	win	finished the book atomic habits in 3 days
+hobbies	neu	goal	learn the queens gambit declined this month
+hobbies	pos	win	learned to play perfect on guitar
+hobbies	neg	struggle	no time for chess at all this week because of exams
+hobbies	neu	reflection	sketching is the only time my brain feels quiet
+hobbies	pos	win	solved a 2400 rated puzzle on the first try
+hobbies	neu	goal	plan to watch one classic chess game analysis every sunday
+hobbies	pos	win	played cricket all evening, hit 3 sixes
+hobbies	neg	struggle	got tilted and lost 8 bullet games in a row
+people	pos	gratitude	amma made my favourite payasam today, felt so loved
+people	neg	struggle	fought with my roommate about cleaning again
+people	neu	goal	call appa this weekend and actually talk properly
+people	pos	reflection	beach trip with the boys was the best day of the month
+people	neg	struggle	my best friend didnt reply for days, feeling ignored
+people	pos	win	helped my teammate fix his code and he was so happy
+people	neu	reflection	my little brother looks up to me, need to set a better example
+people	pos	gratitude	thankful for adel for helping with the project
+people	neg	struggle	felt left out at the party, no one talked to me
+people	neu	goal	want to visit grandma during pongal holidays
+people	pos	reflection	family dinner after so long, everyone was laughing
+people	neg	struggle	argument with dad about my late nights
+people	pos	win	patched things up with my friend after the fight
+people	neu	reflection	the right friends make every hard week easier
+people	pos	gratitude	my cousin drove me to the exam centre at 6am
+people	neg	struggle	group mates did nothing and i had to finish everything alone
+mind	neg	struggle	random anxiety all day, couldnt calm down
+mind	pos	reflection	weirdly peaceful today, no stress at all
+mind	neg	struggle	overthinking about everything at 2am again
+mind	neu	goal	want to journal my thoughts every night
+mind	pos	reflection	feeling proud of myself for once
+mind	neg	struggle	totally burnt out, zero motivation
+mind	neu	reflection	my mood is better on days i get sunlight
+mind	neg	struggle	felt so jealous seeing others post their offers
+mind	pos	reflection	so excited for next year, big things coming
+mind	neg	struggle	overwhelmed, too many things at once
+mind	pos	reflection	felt light and happy after talking it out
+mind	neu	reflection	bad days pass, i should remember that
+mind	neg	struggle	feeling like im not good enough
+mind	pos	gratitude	grateful for this calm week honestly
+mind	neg	struggle	irritated at everyone for no reason today
+mind	neu	goal	gonna try 10 min meditation when stressed
+habits	pos	win	woke up at 5am all 7 days
+habits	neg	struggle	3 hours of reels again, what am i doing
+habits	neu	goal	screen time below 2 hrs from tomorrow
+habits	pos	win	followed my timetable perfectly this week
+habits	neg	struggle	procrastinated the entire day, nothing done
+habits	neu	reflection	waiting 10 mins before giving in to an urge really works
+habits	pos	win	30 day journal streak done
+habits	neg	struggle	snoozed the alarm 6 times and missed class
+habits	neu	goal	phone stays outside the room during study time
+habits	pos	win	zero youtube during study hours all week
+habits	neg	struggle	broke my no sugar streak on day 9
+habits	neu	reflection	routine beats motivation every time
+habits	pos	win	resisted ordering food online, saved money too
+habits	neg	struggle	gaming till 4am again, no discipline
+habits	neu	goal	plan every night what to do tomorrow
+habits	pos	win	deleted instagram for the whole week
