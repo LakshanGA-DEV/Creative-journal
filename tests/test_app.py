@@ -41,6 +41,27 @@ def pixel(page, x, y):
     return img.convert("RGB").getpixel((0, 0))
 
 
+def topmost(page, sel):
+    """True when the element really receives a click at its centre (nothing covers it)."""
+    return page.evaluate("""s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect();
+        const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === e || e.contains(t)); }""", sel)
+
+
+def exits(page, where):
+    """Open every panel and view and leave it again with its own close control."""
+    for btn, box, close in [("#btnInsights", "#insights", "#insights [data-close]"), ("#btnReview", "#review", "#review [data-close]"),
+                            ("#btnSettings", "#settings", "#settings [data-close]"), ("#btnMind", "#mind", "#mindClose")]:
+        page.click(btn); page.wait_for_timeout(1500 if btn == "#btnMind" else 700)
+        ok_top = topmost(page, close)
+        page.click(close, timeout=4000); page.wait_for_timeout(700)
+        check(f"{where}: {box[1:]} opens and its close control works", ok_top and page.locator(box).is_hidden())
+    page.click("#newBtn"); page.wait_for_timeout(1500)
+    ok_top = topmost(page, "#cancelEd")
+    page.click("#cancelEd"); page.wait_for_timeout(1200)
+    check(f"{where}: the editor's Cancel works", ok_top and page.locator("#editor").is_hidden())
+    page.keyboard.press("Escape")
+
+
 def open_app(ctx, base, errs):
     page = ctx.new_page()
     route(page)
@@ -64,6 +85,7 @@ def main():
         check("five quote notes on the wall", page.evaluate("window.__cj.room.quotes.length") == 5,
               ", ".join(page.evaluate("window.__cj.room.quotes")))
 
+        exits(page, "desktop, empty jar")
         # ---- the editor: unfold, white paper, colours, AI chips
         page.click("#newBtn")
         page.wait_for_timeout(1400)
@@ -104,7 +126,7 @@ def main():
         page.click("#dropBtn")
         page.wait_for_function("window.__cj.notes.length === 1", timeout=30000)
         page.wait_for_function("document.getElementById('editor').hidden", timeout=30000)
-        page.wait_for_function("Math.abs(window.__cj.room.probe().lidY - 0.415) < 1e-6", timeout=90000)
+        page.wait_for_function("!window.__cj.room.probe().lidOut && Math.abs(window.__cj.room.probe().lidY - 0.415) < 1e-6", timeout=90000)
         n = page.evaluate("window.__cj.notes[0]")
         check("note saved with colour and analysis", n["color"] == "green" and n.get("a") and len(n["a"]["cats"]) >= 1,
               json.dumps({"cats": [x["id"] for x in n["a"]["cats"]], "mood": n["a"]["mood"], "wins": len(n["a"]["wins"]), "goals": len(n["a"]["goals"])}))
@@ -164,7 +186,7 @@ def main():
         page.click("#one .big .btn.plain >> text=Close"); page.wait_for_timeout(300)
         page.click("#spClose")
         page.wait_for_function("document.getElementById('spread').hidden", timeout=30000)
-        page.wait_for_function("Math.abs(window.__cj.room.probe().lidY - 0.415) < 1e-6", timeout=90000)
+        page.wait_for_function("!window.__cj.room.probe().lidOut && Math.abs(window.__cj.room.probe().lidY - 0.415) < 1e-6", timeout=90000)
         pr = page.evaluate("window.__cj.room.probe()")
         check("notes went back into the jar", pr["visiblePellets"] == pr["pellets"] == page.evaluate("window.__cj.notes.filter(n=>new Date(n.at).getFullYear()===new Date().getFullYear()).length"), json.dumps(pr))
 
@@ -178,7 +200,7 @@ def main():
         page.click(".toast button >> text=Undo"); page.wait_for_timeout(400)
         check("undo brings it back", page.evaluate("window.__cj.notes.length") == before)
         page.click("#spClose"); page.wait_for_function("document.getElementById('spread').hidden", timeout=30000)
-        page.wait_for_function("Math.abs(window.__cj.room.probe().lidY - 0.415) < 1e-6", timeout=90000)
+        page.wait_for_function("!window.__cj.room.probe().lidOut && Math.abs(window.__cj.room.probe().lidY - 0.415) < 1e-6", timeout=90000)
 
         # ---- year review (empty the jar)
         page.evaluate("window.__cj.openYear()")
@@ -189,7 +211,7 @@ def main():
         check("year review has a summary", page.locator("#spGrid .yearsum .stat").count() == 4)
         page.screenshot(path=str(Path(__file__).parent.parent / "docs" / "screenshots" / "year-review.png"))
         page.click("#spClose"); page.wait_for_function("document.getElementById('spread').hidden", timeout=30000)
-        page.wait_for_function("Math.abs(window.__cj.room.probe().lidY - 0.415) < 1e-6", timeout=120000)
+        page.wait_for_function("!window.__cj.room.probe().lidOut && Math.abs(window.__cj.room.probe().lidY - 0.415) < 1e-6", timeout=120000)
         pr = page.evaluate("window.__cj.room.probe()")
         check("jar lid closed after the year review", abs(pr["lidY"] - 0.415) < 1e-6)
         check("after the year review every note is back in the jar", pr["visiblePellets"] == pr["pellets"] == yr, json.dumps(pr))
@@ -226,6 +248,8 @@ def main():
         check("plant sways smoothly (max 0.03 rad per frame)", ps < 0.03, f"{ps:.4f} rad")
         windy = max(abs(s["curtainX"] - samples[0]["curtainX"]) for s in samples)
         check("the wind really moves the curtain", windy > 0.02, f"{windy:.3f}")
+        still = max(abs(s["tilt"]) for s in samples)
+        check("the jar stays upright when nothing is happening", still < 1e-9)
         page.evaluate("window.__cj.room.hold(false)")
 
         check("no console errors on desktop", not errs, " | ".join(errs[:5]))
@@ -245,7 +269,43 @@ def main():
         targets = page.evaluate("[...document.querySelectorAll('.swatches button, #dropBtn, #cancelEd')].map(b=>Math.min(b.offsetWidth,b.offsetHeight))")
         check("phone: touch targets >= 44px", min(targets) >= 44, str(targets))
         page.screenshot(path=str(Path(__file__).parent.parent / "docs" / "screenshots" / "phone-editor.png"))
+        page.click("#cancelEd"); page.wait_for_timeout(1200)
+        exits(page, "phone, empty jar")
+        an = page.evaluate("window.__cj.room.anchors()")
+        page.mouse.click(an["pad"]["x"], an["pad"]["y"]); page.wait_for_timeout(1500)
+        check("phone: tapping the sticky pad on the desk opens a new note", page.locator("#editor").is_visible())
+        page.click("#cancelEd"); page.wait_for_timeout(1200)
+        page.mouse.click(an["jar"]["x"], an["jar"]["y"]); page.wait_for_timeout(900)
+        check("phone: tapping the jar opens the review panel", page.locator("#review").is_visible())
+        page.click("#review [data-close]"); page.wait_for_timeout(700)
+        q = an["quotes"][1]
+        page.mouse.click(q["x"], q["y"]); page.wait_for_timeout(600)
+        check("phone: tapping a wall quote shows it big", page.locator("#one .quote").is_visible(), page.inner_text("#one") if page.locator("#one").is_visible() else "")
+        page.mouse.click(30, 120); page.wait_for_timeout(400)
+        check("phone: tapping again closes the quote", page.locator("#one").is_hidden())
+        cam0 = page.evaluate("window.__cj.room.camera.position.x")
+        page.mouse.move(300, 500); page.mouse.down(); page.mouse.move(120, 500, steps=8); page.mouse.up(); page.wait_for_timeout(1200)
+        cam1 = page.evaluate("window.__cj.room.camera.position.x")
+        check("phone: dragging pans the room", abs(cam1 - cam0) > 0.2, f"{cam0:.2f} -> {cam1:.2f}")
+        page.evaluate("window.__cj.addSamples()"); page.wait_for_timeout(600)
+        exits(page, "phone, with notes")
+        page.evaluate("window.__cj.openYear()")
+        page.wait_for_function("!document.getElementById('spread').hidden", timeout=90000); page.wait_for_timeout(800)
+        check("phone: year review fits the screen width", page.evaluate("document.getElementById('spGrid').scrollWidth <= innerWidth"))
+        page.click("#spClose"); page.wait_for_function("document.getElementById('spread').hidden", timeout=30000)
+        page.wait_for_function("!window.__cj.room.probe().lidOut", timeout=120000)
+        check("phone: after the year review the lid is back on", not page.evaluate("window.__cj.room.probe().lidOut"))
         check("no console errors on phone", not errs2, " | ".join(errs2[:5]))
+        b.close()
+
+        b, ctx = launch(p, 360, 560, mobile=True)
+        errs3 = []
+        page = open_app(ctx, base, errs3)
+        page.click("#newBtn"); page.wait_for_timeout(1500)
+        page.locator("#dropBtn").scroll_into_view_if_needed(); page.wait_for_timeout(300)
+        bb = page.locator("#dropBtn").bounding_box(); pb = page.locator("#paper").bounding_box()
+        check("short phone: editor scrolls so every part can be reached", bb["y"] >= 0 and bb["y"] + bb["height"] <= 560 and pb["width"] >= 200, f"button {bb}, paper {pb['width']:.0f}px")
+        check("no console errors on short phone", not errs3, " | ".join(errs3[:5]))
         b.close()
 
     passed = sum(1 for r in RESULTS if r[1])

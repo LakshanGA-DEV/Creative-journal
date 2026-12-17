@@ -46,7 +46,12 @@ function toast(msg, action, ms = 4200) {
 /* ------------------------------------------------------------------ sound (tiny synth, no files) */
 let actx = null;
 function audio() { if (!settings.sound) return null; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; } catch (e) { return null; } }
-function playPlink() { const a = audio(); if (!a) return; const t = a.currentTime; [1760, 2640].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.96, t + 0.4); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(i ? 0.03 : 0.07, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55); o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.6); }); }
+function playPlink() { // a folded paper landing on paper inside a glass jar: a soft tap, a faint glass ring
+  const a = audio(); if (!a) return; const t = a.currentTime;
+  const n = Math.floor(a.sampleRate * 0.08), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (n * 0.15));
+  const src = a.createBufferSource(), lp = a.createBiquadFilter(), g = a.createGain(); lp.type = 'lowpass'; lp.frequency.value = 1400; g.gain.value = 0.22; src.buffer = b; src.connect(lp).connect(g).connect(a.destination); src.start(t);
+  const o = a.createOscillator(), og = a.createGain(); o.type = 'sine'; o.frequency.value = 2350; og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.012, t + 0.005); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.connect(og).connect(a.destination); o.start(t); o.stop(t + 0.4);
+}
 function playRustle(len = 0.25) { const a = audio(); if (!a) return; const t = a.currentTime, n = Math.floor(a.sampleRate * len), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 0.7; g.gain.value = 0.08; s.buffer = b; s.connect(f).connect(g).connect(a.destination); s.start(t); }
 
 /* ------------------------------------------------------------------ the AI analyzer */
@@ -188,21 +193,11 @@ const editor = $('#editor'), paper = $('#paper'), ta = $('#noteText');
 let ed = null; // { note, color, editing }
 let liveTimer = 0;
 function setSwatch(c, fromClick) {
-  const prev = ed.color; ed.color = c;
+  ed.color = c;
   document.querySelectorAll('.swatches button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.c === c)));
   $('#dropBtn').disabled = !(c && ta.value.trim());
-  if (!c || c === prev) { paper.style.setProperty('--paper', c ? PAPER[c] : '#FFFFFF'); return; }
-  // the new colour spreads like ink from the swatch you touched
-  const ink = $('#ink'), btn = document.querySelector(`.swatches [data-c=${c}]`), pr = paper.getBoundingClientRect(), br = btn.getBoundingClientRect();
-  const x = clamp01((br.left + br.width / 2 - pr.left) / pr.width) * 100;
-  ink.className = 'ink'; ink.style.background = PAPER[c]; ink.style.clipPath = `circle(0% at ${x}% 0%)`;
-  void ink.offsetWidth;
-  if (reduced()) { paper.style.setProperty('--paper', PAPER[c]); ink.style.opacity = 0; return; }
-  ink.classList.add('go'); ink.style.clipPath = `circle(150% at ${x}% 0%)`;
-  const token = (ink._tok = (ink._tok || 0) + 1);
-  const done = () => { if (ink._tok !== token) return; ink._tok++; paper.style.setProperty('--paper', PAPER[c]); ink.className = 'ink'; ink.style.clipPath = 'circle(0% at 50% 0%)'; };
-  ink.addEventListener('transitionend', done, { once: true }); setTimeout(done, 900);
-  if (fromClick) playRustle(0.12);
+  paper.style.setProperty('--paper', c ? PAPER[c] : '#FFFFFF'); // the paper takes the new colour with a soft fade
+  if (fromClick) playRustle(0.1);
   if (ta.value.trim()) liveAnalysis();
 }
 const clamp01 = x => Math.max(0, Math.min(1, x));
@@ -235,6 +230,7 @@ async function openEditor(existing) {
   closeAllSheets();
   const draft = existing ? null : LS.get('cj.draft', null);
   ed = { note: existing || null, color: null, editing: !!existing };
+  editor.style.height = ''; editor.style.top = ''; editor.scrollTop = 0;
   editor.hidden = false; $('#scrim').style.opacity = 1; $('#edTop').style.opacity = 1; $('#edActions').style.opacity = 1;
   $('#edTitle').textContent = existing ? 'Edit note · ' + weekLabel(noteDate(existing)) : weekLabel(new Date());
   $('#dropBtn').textContent = existing ? 'Save changes' : 'Drop in jar';
@@ -242,14 +238,14 @@ async function openEditor(existing) {
   paper.style.setProperty('--paper', '#FFFFFF'); paper.style.transform = ''; paper.style.opacity = '';
   document.querySelectorAll('.swatches button').forEach(b => b.setAttribute('aria-checked', 'false'));
   paper.classList.remove('anim'); paper.classList.add('is-folded');
-  const stage = paper.parentElement; stage.style.transition = 'none'; stage.style.transform = 'translateY(60px) scale(.55)'; stage.style.opacity = '0';
+  const stage = paper.parentElement; stage.style.transition = 'none'; stage.style.transform = 'translateY(24px) scale(.94)'; stage.style.opacity = '0';
   void paper.offsetWidth;
   room.gust(); playRustle(0.3);
   // 1) the folded note pops up  2) the top flap unfolds  3) the bottom flap unfolds  4) writing space fades in
-  stage.style.transition = reduced() ? 'none' : 'transform .42s cubic-bezier(.25,.9,.3,1.2), opacity .3s'; stage.style.transform = ''; stage.style.opacity = '1';
-  await sleep(reduced() ? 0 : 300);
+  stage.style.transition = reduced() ? 'none' : 'transform .4s cubic-bezier(.2,.7,.2,1), opacity .35s ease'; stage.style.transform = ''; stage.style.opacity = '1';
+  await sleep(reduced() ? 0 : 340);
   paper.classList.add('anim', 'mid-fold'); paper.classList.remove('is-folded');
-  await sleep(reduced() ? 0 : 640);
+  await sleep(reduced() ? 0 : 780);
   paper.classList.remove('mid-fold');
   if (existing) setSwatch(existing.color); else if (draft && draft.color) setSwatch(draft.color);
   ta.focus({ preventScroll: true }); edBusy = false;
@@ -259,8 +255,8 @@ async function closeEditor() {
   if (edBusy) return; edBusy = true;
   const stage = paper.parentElement;
   paper.classList.add('anim', 'is-folded');
-  await sleep(reduced() ? 0 : 380);
-  stage.style.transition = 'transform .3s ease-in, opacity .3s'; stage.style.transform = 'translateY(40px) scale(.6)'; stage.style.opacity = '0'; $('#scrim').style.opacity = 0;
+  await sleep(reduced() ? 0 : 560);
+  stage.style.transition = 'transform .3s ease-in, opacity .3s ease-in'; stage.style.transform = 'translateY(20px) scale(.94)'; stage.style.opacity = '0'; $('#scrim').style.opacity = 0;
   await sleep(reduced() ? 0 : 320);
   editor.hidden = true; stage.style.transform = ''; stage.style.opacity = ''; edBusy = false; ed = null;
   $('#newBtn').focus({ preventScroll: true });
@@ -294,7 +290,7 @@ async function foldAndFly(note) {
   $('#edTop').style.opacity = 0; $('#edActions').style.opacity = 0; $('#aiLine').replaceChildren();
   paper.classList.add('anim', 'mid-fold', 'is-folded'); playRustle(0.3);
   const lidOpen = room.openLid();
-  await sleep(R ? 0 : 560);
+  await sleep(R ? 0 : 780);
   paper.classList.remove('mid-fold');
   // replace the DOM note with a small folded "flyer" and fly it to the jar mouth
   const pr = paper.getBoundingClientRect(); const h3 = pr.height / 3;
@@ -305,24 +301,31 @@ async function foldAndFly(note) {
   $('#scrim').style.opacity = 0;
   await lidOpen;
   const start = { x: pr.left + pr.width / 2, y: pr.top + pr.height / 2 }, end = room.jarMouth();
-  const ctrl = { x: (start.x + end.x) / 2 + (end.x - start.x) * 0.15, y: Math.min(start.y, end.y) - Math.max(120, innerHeight * 0.18) };
-  const dur = R ? 1 : 900, t0 = performance.now();
+  const ctrl = { x: (start.x + end.x) / 2, y: Math.min(start.y, end.y) - Math.max(60, innerHeight * 0.08) };
+  const dur = R ? 1 : 1000, t0 = performance.now(), tilt = end.x < start.x ? -14 : 14;
   await new Promise(res => { const step = now => {
     const t = Math.min(1, (now - t0) / dur), k = ease.inOut(t), u = 1 - k;
     const x = u * u * start.x + 2 * u * k * ctrl.x + k * k * end.x, y = u * u * start.y + 2 * u * k * ctrl.y + k * k * end.y;
     const w = pr.width + (end.size - pr.width) * ease.out(t), hh = h3 + (end.size * 0.75 - h3) * ease.out(t);
     fly.style.width = w + 'px'; fly.style.height = hh + 'px';
-    fly.style.transform = `translate(${x - w / 2}px, ${y - hh / 2}px) rotate(${k * 300}deg)`;
-    fly.style.opacity = t > 0.92 ? String((1 - t) / 0.08) : '1';
+    fly.style.transform = `translate(${x - w / 2}px, ${y - hh / 2}px) rotate(${Math.sin(k * Math.PI) * tilt}deg)`;
+    fly.style.boxShadow = `0 ${8 + 14 * Math.sin(k * Math.PI)}px ${18 + 20 * Math.sin(k * Math.PI)}px rgba(0,0,0,${0.22 - 0.1 * k})`;
+    fly.style.opacity = t > 0.93 ? String((1 - t) / 0.07) : '1';
     if (t < 1) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); });
   fly.remove(); editor.hidden = true; stage.style.opacity = ''; paper.classList.remove('is-folded', 'anim');
   saveNote(note, true);
   const dropping = room.dropIn(note, yearNotes());
-  setTimeout(playPlink, R ? 0 : 520);
+  setTimeout(playPlink, R ? 0 : 420);
   await dropping; await room.closeLid();
   $('#newBtn').focus({ preventScroll: true });
 }
 $('#newBtn').addEventListener('click', () => openEditor());
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const fit = () => { if (editor.hidden) return; editor.style.height = vv.height + 'px'; editor.style.top = vv.offsetTop + 'px'; };
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+  ta.addEventListener('focus', () => setTimeout(() => { fit(); paper.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); }, 300));
+}
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (!$('#one').hidden) { $('#one').hidden = true; return; } if (!editor.hidden) { LS.set('cj.draft', { text: ta.value, color: ed && ed.color }); closeEditor(); return; } if (!$('#mind').hidden) { closeMind(); return; } if (!$('#spread').hidden) { closeSpread(); return; } closeAllSheets(); }
   if (e.key.toLowerCase() === 'n' && !e.metaKey && !e.ctrlKey && document.activeElement === document.body && editor.hidden) { e.preventDefault(); openEditor(); }
@@ -462,12 +465,12 @@ function cardFor(n, i) {
 async function animateCardsIn(cards) {
   if (reduced()) return; const m = room.jarMouth();
   cards.forEach((c, i) => { const r = c.getBoundingClientRect(); const dx = m.x - (r.left + r.width / 2), dy = m.y - (r.top + r.height / 2);
-    c.animate([{ transform: `translate(${dx}px,${dy}px) scale(.08) rotate(160deg)`, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: `rotate(var(--r,0deg))`, opacity: 1 }], { duration: 750, delay: Math.min(900, i * 45), easing: 'cubic-bezier(.2,.85,.25,1.05)', fill: 'backwards' }); });
+    c.animate([{ transform: `translate(${dx}px,${dy}px) scale(.12)`, opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: 'none', opacity: 1 }], { duration: 650, delay: Math.min(900, i * 50), easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }); });
 }
 async function animateCardsOut() {
   const cards = [...$('#spGrid').querySelectorAll('.card')]; if (reduced() || !cards.length) return; const m = room.jarMouth();
   await Promise.all(cards.map((c, i) => { const r = c.getBoundingClientRect(); const dx = m.x - (r.left + r.width / 2), dy = m.y - (r.top + r.height / 2);
-    return c.animate([{ transform: 'rotate(var(--r,0deg))', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.08) rotate(-160deg)`, opacity: 0 }], { duration: 600, delay: Math.min(500, i * 25), easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished; }));
+    return c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.12)`, opacity: 0 }], { duration: 520, delay: Math.min(500, i * 25), easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' }).finished; }));
 }
 async function openMonth(mi) {
   closeAllSheets(); const list = yearNotes().filter(n => noteDate(n).getMonth() === mi); if (!list.length) return;
