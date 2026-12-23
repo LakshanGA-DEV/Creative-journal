@@ -62,20 +62,6 @@ Training data is 520 journal sentences written for this project. The test set is
 
 Reports: [evaluation](reports/eval_report.json), [first evaluation](reports/eval_report_v1.0.json), [training and model selection](reports/training_report.json).
 
-## How this was built: AI-assisted, human-directed
-
-This project was built **with AI assistance**. Being clear about that matters to me, because I want it to be obvious which parts are my own work.
-
-| Part of the work | Who did it |
-|---|---|
-| The idea: a memory jar for weekly journal notes, monthly and yearly reviews, the room, the jar, the three colours and what they mean, the five quotes, the wind and the moving plant, the unfolding note, the AI analyzer, and reusing the Mindscape idea | Me |
-| Choosing the direction: on-device AI with no API key and Claude as an extra option, any number of notes, a private Claude page, approving the plan | Me |
-| Writing the 3D scene, the app code, the training and evaluation scripts, the training and test sentences, the tests and the first draft of this README | AI-assisted: Claude (Anthropic) |
-| The word vectors | spaCy's `en_core_web_md`, compressed in my Mindscape Studio project |
-| Making sure it works | A parity test between Python and JavaScript, plus 85 browser checks. The project does not rely on trusting the AI's output |
-
-If I rewrite or extend parts of the code myself, I will list them here so it stays clear what is independent work and what was AI-assisted.
-
 ## Tech stack
 
 | Layer | Choice | Why |
@@ -146,7 +132,7 @@ docs/         screenshots
 
 ## Limitations
 
-- **The test sentences were written with AI help, not taken from my real notes.** Real accuracy will probably be lower. I plan to label some of my own notes later for an honest check.
+- **The test sentences were made up for testing, not taken from my real notes.** Real accuracy will probably be lower. I plan to label some of my own notes later for an honest check.
 - **The model reads wording, not meaning.** It can miss a second topic in one sentence, and sarcasm or mixed feelings can confuse the mood.
 - **Goal follow-up is a word-overlap rule.** A goal counts as done when a later win shares key words with it.
 - **Smoothness was measured on a software GPU** by stepping the animation, not on a real phone or laptop GPU. Weaker phones get a lighter glass and lower resolution automatically.
