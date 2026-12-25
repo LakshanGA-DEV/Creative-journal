@@ -2,6 +2,8 @@
 
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+**[Live demo](https://creative-journal-spartanz8.vercel.app/)**: no account needed, and notes stay in your own browser.
+
 I wanted a personal tracker that feels good to use, not another checklist. The idea comes from the memory jar: every week you write a note on a sticky paper, fold it and drop it into an empty jar. At the end of each month you take a few out and read them, and at the end of the year you empty the whole jar and look back at everything. That makes journaling more engaging and a little nostalgic.
 
 Creative Journal is that jar, built digitally. It is a calm 3D room with a glass jar on a desk. I write my week on a sticky note, pick its colour (red for a tough week, yellow for an okay week, green for a great week), and watch it fold up and drop into the jar. An AI analyzer that I trained for this project sorts every note into life areas and keeps track of my wins, goals and mood. It runs in the browser, with no API key.
