@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from harness import launch, route, serve  # noqa: E402
-from playwright.sync_api import sync_playwright  # noqa: E402
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright  # noqa: E402
 
 RESULTS = []
 
@@ -70,6 +70,12 @@ def open_app(ctx, base, errs):
     page.on("pageerror", lambda e: errs.append("PAGEERROR " + str(e)[:200]))
     page.goto(base + "/app/index.html")
     page.wait_for_function("window.__cj", timeout=120000)
+    # The loading screen fades out 0.7 s after the analyzer is ready. On slow machines (CI, software GPU) that timer
+    # fires late, and the fading screen still covers the buttons, so wait for it to go before testing.
+    try:
+        page.wait_for_selector("#loading", state="detached", timeout=30000)
+    except PlaywrightTimeout:
+        pass  # the "loading screen is gone" check reports it
     page.wait_for_timeout(600)
     return page
 
