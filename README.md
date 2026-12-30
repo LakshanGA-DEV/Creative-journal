@@ -95,6 +95,7 @@ python3 ml/evaluate.py     # scores the sealed test set once, writes reports/eva
 
 ```bash
 npm install && pip install -r requirements.txt && playwright install chromium
+# or, for the exact tested versions: npm ci && pip install -r requirements-lock.txt && playwright install chromium
 node tests/test_parity.mjs        # browser model == Python model
 python3 tests/test_app.py         # set CHROME_PATH if Chrome is not at /usr/bin/google-chrome
 ```
