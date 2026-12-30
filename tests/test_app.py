@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from harness import launch, route, serve  # noqa: E402
-from playwright.sync_api import sync_playwright  # noqa: E402
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright  # noqa: E402
 
 RESULTS = []
 
@@ -47,13 +47,28 @@ def topmost(page, sel):
         const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === e || e.contains(t)); }""", sel)
 
 
+def settle(page, timeout=10000):
+    """Wait until no CSS transition or animation is running. On slow machines (CI, software GPU) they take
+    longer than their nominal time, so fixed waits can check a panel while it is still sliding in."""
+    try:
+        page.wait_for_function("document.getAnimations().every(a => a.playState !== 'running')", timeout=timeout)
+    except PlaywrightTimeout:
+        pass  # the check that follows reports the state
+
+
 def exits(page, where):
     """Open every panel and view and leave it again with its own close control."""
     for btn, box, close in [("#btnInsights", "#insights", "#insights [data-close]"), ("#btnReview", "#review", "#review [data-close]"),
                             ("#btnSettings", "#settings", "#settings [data-close]"), ("#btnMind", "#mind", "#mindClose")]:
         page.click(btn); page.wait_for_timeout(1500 if btn == "#btnMind" else 700)
+        settle(page)
         ok_top = topmost(page, close)
         page.click(close, timeout=4000); page.wait_for_timeout(700)
+        # A sheet hides itself on a 450 ms timer after it slides out; on a busy page that timer can fire late.
+        try:
+            page.wait_for_selector(box, state="hidden", timeout=10000)
+        except PlaywrightTimeout:
+            pass  # the check below reports it
         check(f"{where}: {box[1:]} opens and its close control works", ok_top and page.locator(box).is_hidden())
     page.click("#newBtn"); page.wait_for_timeout(1500)
     ok_top = topmost(page, "#cancelEd")
@@ -70,6 +85,12 @@ def open_app(ctx, base, errs):
     page.on("pageerror", lambda e: errs.append("PAGEERROR " + str(e)[:200]))
     page.goto(base + "/app/index.html")
     page.wait_for_function("window.__cj", timeout=120000)
+    # The loading screen fades out 0.7 s after the analyzer is ready. On slow machines (CI, software GPU) that timer
+    # fires late, and the fading screen still covers the buttons, so wait for it to go before testing.
+    try:
+        page.wait_for_selector("#loading", state="detached", timeout=30000)
+    except PlaywrightTimeout:
+        pass  # the "loading screen is gone" check reports it
     page.wait_for_timeout(600)
     return page
 
@@ -89,6 +110,7 @@ def main():
         # ---- the editor: unfold, white paper, colours, AI chips
         page.click("#newBtn")
         page.wait_for_timeout(1400)
+        settle(page)  # the note unfolds in two folds; measure its colour after they finish
         check("editor opens", page.locator("#editor").is_visible())
         check("note starts white", page.evaluate("getComputedStyle(document.getElementById('paper')).getPropertyValue('--paper').trim().toUpperCase()") == "#FFFFFF")
         box = page.locator("#paper").bounding_box()
